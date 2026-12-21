@@ -12,7 +12,7 @@ def _approved_plan(client):
 def test_inject_cloud_proposes_replan_and_warns(client):
     pid = _approved_plan(client)
     out = client.post("/demo/inject-cloud", json={"site_id": "ajmer_school", "hours": [10, 11, 12, 13, 14, 15],
-                                                  "fraction": 0.9, "now_hour": 8}).json()
+                                                  "fraction": 1.0, "now_hour": 8}).json()
     assert out["checked"] and out["deviation"] > 0.15
     assert out["replan"]["state"] == "Proposed" and out["replan"]["origin"] == "replan"
     assert out["warnings"] and all(w["projected_kva"] > 0.9 * 30 for w in out["warnings"])

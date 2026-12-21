@@ -141,7 +141,7 @@ describe("Plan", () => {
     await userEvent.click(screen.getByRole("button", { name: "Inject cloud" }));
     expect((await screen.findAllByText("Penalty warning")).length).toBeGreaterThan(0);
     const call = calls.find((c) => c.path === "/demo/inject-cloud");
-    expect(call?.body).toMatchObject({ site_id: "ajmer_school", hours: [10, 11, 12, 13, 14, 15], fraction: 0.9, now_hour: 8 });
+    expect(call?.body).toMatchObject({ site_id: "ajmer_school", hours: [10, 11, 12, 13, 14, 15], fraction: 1, now_hour: 8 });
   });
 
   it("approves a proposed plan", async () => {

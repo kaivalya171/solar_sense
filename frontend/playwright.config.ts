@@ -23,7 +23,7 @@ export default defineConfig({
           timeout: 120_000,
         },
         {
-          command: "VITE_API_URL=http://localhost:8001 npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 5174 --strictPort",
+          command: "VITE_API_URL=http://localhost:8001 npx vite build --outDir dist-e2e && npx vite preview --outDir dist-e2e --port 5174 --strictPort --bypass-lock",
           url: "http://localhost:5174",
           reuseExistingServer: false,
           timeout: 60_000,

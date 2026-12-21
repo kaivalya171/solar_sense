@@ -88,7 +88,8 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns body into a scroll container and breaks the sticky sidebar */
+  overflow-x: clip;
 }
 
 .ss-tabular {
@@ -248,7 +249,9 @@ body {
     align-items: stretch;
     width: 15rem;
     flex-shrink: 0;
+    align-self: flex-start;
     height: 100vh;
+    height: 100dvh;
     border-bottom: none;
     border-right: 1px solid var(--ss-sidebar-border);
     padding: 1.4rem 0.85rem 1.15rem;

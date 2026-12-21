@@ -44,7 +44,7 @@ export function PlanPage() {
   const [plans, retryPlans] = useApi(() => api.get<StoredPlan[]>(`/plans?site_id=${siteId}`), [siteId, tick]);
   const [alerts, retryAlerts] = useApi(() => api.get<Alert[]>(`/alerts?site_id=${siteId}`), [siteId, tick]);
   const [actionError, setActionError] = useState<{ action: string; message: string; kind: "busy" | "error" } | null>(null);
-  const [cloud, setCloud] = useState({ from: 10, to: 15, fraction: 0.9, now: 8 });
+  const [cloud, setCloud] = useState({ from: 10, to: 15, fraction: 1, now: 8 });
   const [busy, setBusy] = useState(false);
 
   async function act(action: string, call: () => Promise<{ ok: boolean; message?: string; kind?: "busy" | "error" }>) {
