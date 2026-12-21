@@ -387,7 +387,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Requirements: 7.1, 10.4, 11.10_
 
 - [ ] 12. Solar Advisor
-- [ ] 12.1 (P) Implement What_If and Usage_Insights
+- [x] 12.1 (P) Implement What_If and Usage_Insights
   - What_If copies the profile, applies PV size, battery size, shifted jobs, Metering_Type or cleaning frequency changes, and reports the change in annual cost, annual grid import and peak apparent power without touching the store
   - Usage_Insights reports monthly units, peak-window share, slab reached and shiftable jobs with their potential savings
   - Done when unit tests show a 5 kWh battery what-if for the Ajmer site with all three differences and a Jaipur usage breakdown for May
@@ -395,7 +395,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 5.3, 8.1_
   - _Requirements: 11.3, 11.4, 11.5_
 
-- [ ] 12.2 (P) Build the Guide_Library, guide search and required notes
+- [x] 12.2 (P) Build the Guide_Library, guide search and required notes
   - Write 8–10 short guides (cleaning practice, net versus gross metering, battery care, inverter basics, appliance timing, safety, ToD basics, dust season) with title and source link
   - Implement BM25 guide search returning title, excerpt and source link, and the deterministic insertion of the installer or DISCOM note and the estimate disclaimer
   - Done when tests show a cleaning query returns the cleaning guide with its link, a reply about roof cleaning gets the safety note, and a reply with a ₹ amount gets the disclaimer
@@ -403,7 +403,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 1.1_
   - _Requirements: 11.6, 11.8, 11.9_
 
-- [ ]* 12.3 Write property test for What_If side effects
+- [x]* 12.3 Write property test for What_If side effects
   - **Property 24: What_If has no side effects**
   - **Validates: Requirements 11.5**
   - _Depends: 12.1_
