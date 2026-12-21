@@ -5,11 +5,13 @@ from datetime import timedelta
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.agents.coordinator import SessionMemory
 from app.agents.model import bedrock_model, llm_available
 from app.api import (
     routes_assumptions,
     routes_bill,
     routes_bill_extract,
+    routes_chat,
     routes_events,
     routes_forecast,
     routes_health,
@@ -57,6 +59,7 @@ def create_app(*, profile_store: ProfileStore | None = None, plan_store: PlanSto
     app.state.settings = settings
     app.state.model_factory = bedrock_model
     app.state.llm_available = llm_available
+    app.state.sessions = SessionMemory()
     app.state.registry = SiteRegistry(settings.data_dir, profile_store or _default_profile_store(settings))
     app.state.weather = WeatherClient(settings.live_data)
     app.state.services = Services(settings, app.state.registry, app.state.weather)
@@ -76,7 +79,7 @@ def create_app(*, profile_store: ProfileStore | None = None, plan_store: PlanSto
 
 
 def _routers():
-    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router, routes_sim.router, routes_forecast.router, routes_plans.router, routes_events.router, routes_bill_extract.router]
+    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router, routes_sim.router, routes_forecast.router, routes_plans.router, routes_events.router, routes_bill_extract.router, routes_chat.router]
 
 
 app = create_app()

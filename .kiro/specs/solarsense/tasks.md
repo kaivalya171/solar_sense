@@ -408,7 +408,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 11.5**
   - _Depends: 12.1_
 
-- [ ] 12.4 Implement the Advisor coordinator and chat endpoints
+- [x] 12.4 Implement the Advisor coordinator and chat endpoints
   - Build the coordinator with the specialist agents, What_If, Usage_Insights and guide search as tools, a scoped system prompt with off-topic refusal and suggested questions, and S3-backed session memory
   - Record tool results with a hook, run the Number_Guard after the reply (one rewrite, then a templated summary), apply the required notes, and emit cards for proposals, what-if results, citations and guide sources
   - Add the streaming chat endpoint with delta, card, replace, done and error events, and the feedback endpoint; return 503 when the model is unavailable
