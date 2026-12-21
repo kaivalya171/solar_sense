@@ -133,26 +133,26 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 3.1_
 
 - [ ] 4. Solar yield with dust soiling
-- [ ] 4.1 (P) Compute clean hourly AC energy
+- [x] 4.1 (P) Compute clean hourly AC energy
   - Use solar position, plane-of-array transposition, cell temperature, PVWatts DC and system losses, and the PVWatts inverter model on the stored year
   - Done when each Demo_Site's annual specific yield falls inside the band recorded in the Assumption_Register and a hotter hour yields less than a cooler hour at equal irradiance
   - _Boundary: YieldSimulator_
   - _Depends: 2.1_
   - _Requirements: 5.1, 5.2_
 
-- [ ] 4.2 Add soiling with rain and cleaning resets and the yield endpoint
+- [x] 4.2 Add soiling with rain and cleaning resets and the yield endpoint
   - Convert PM from μg/m³ to g/m³, run the HSU model in segments split at each Cleaning_Event, apply the rain threshold from the Assumption_Register, clip ratios to [0.6563, 1] and produce soiled energy
   - Add the yield endpoint returning monthly clean and soiled energy
   - Done when unit tests confirm the unit conversion, a reset after heavy rain, a reset at a cleaning hour, and the endpoint returns 12 months of clean and soiled values per site
   - _Requirements: 5.3, 5.4, 5.5, 5.6, 5.7_
 
-- [ ]* 4.3 (P) Write property test for soiling bounds
+- [x]* 4.3 (P) Write property test for soiling bounds
   - **Property 9: Soiling ratio bounds and soiled energy ordering**
   - **Validates: Requirements 5.6, 5.7**
   - _Boundary: YieldSimulator tests_
   - _Depends: 4.2_
 
-- [ ]* 4.4 (P) Write property test for soiling resets
+- [x]* 4.4 (P) Write property test for soiling resets
   - **Property 10: Soiling resets on rain and cleaning**
   - **Validates: Requirements 5.4, 5.5**
   - _Boundary: YieldSimulator tests_

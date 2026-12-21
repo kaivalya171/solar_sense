@@ -46,7 +46,7 @@ class SiteMeta:
     default_profile: SiteProfile
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, eq=False)
 class SiteYear:
     """One stored year of hourly data, index tz-aware Asia/Kolkata (hour-ending, preceding-hour means)."""
 
