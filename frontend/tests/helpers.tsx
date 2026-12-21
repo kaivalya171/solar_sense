@@ -40,6 +40,7 @@ export function mockApi(...extra: Route[]): Call[] {
     if (p === "/sites") return json(sites);
     if (p.startsWith("/sites/")) return json(profile);
     if (p === "/tariff/rules") return json(rules);
+    if (p === "/tariff/explain") return json({ text: "Plain-language tariff explanation.", status: "ok" });
     if (p === "/bill/monthly") return json(bill);
     if (p === "/reality") return json(reality);
     if (p === "/sim/yield") return json(yieldSummary);

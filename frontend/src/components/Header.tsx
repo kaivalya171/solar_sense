@@ -1,7 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { api } from "../api/client";
 import type { Status } from "../api/types";
-import { useApi } from "../api/useApi";
+import { useApi, type Loadable } from "../api/useApi";
 
 export const PAGES = [
   { path: "/onboard", label: "Onboard" },
@@ -18,8 +18,7 @@ export function useServiceStatus() {
   return useApi(() => api.get<Status>("/status"), []);
 }
 
-export function Header() {
-  const [status] = useServiceStatus();
+export function Header({ status }: { status: Loadable<Status> }) {
   let dot = "bg-slate-300";
   let text = "Checking service…";
   if (status.state === "ready") {

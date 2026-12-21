@@ -416,7 +416,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 11.1, 11.6, 12.1, 12.2_
   - _Requirements: 11.1, 11.2, 11.3, 11.4, 11.7, 11.10, 11.14, 11.16, 12.3, 12.4_
 
-- [ ] 12.5 Build the Advisor page and chat drawer
+- [x] 12.5 Build the Advisor page and chat drawer
   - Add the full Advisor page and a drawer on every other page that sends the current page and site, renders delta events progressively and applies replace events, shows page-specific suggested questions, plan cards with Approve and Reject wired to the plan endpoints, what-if cards, guide source links and thumbs feedback
   - Done when Vitest with a mocked event stream shows progressive text, a replaced reply, a working plan card and a recorded rating
   - _Depends: 10.4, 12.4_
@@ -430,7 +430,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Requirements: 11.1, 11.7, 11.8, 11.9, 11.17_
 
 - [ ] 13. Integration and end-to-end validation
-- [ ] 13.1 Wire agent features into the pages and add model-unavailable fallbacks
+- [x] 13.1 Wire agent features into the pages and add model-unavailable fallbacks
   - Connect bill upload on the Onboard page to extraction, the confirmation form and site creation, so the confirmed site reloads Tariff and Reality
   - Show the Rules_Agent explanation on the Tariff page, and hide AI panels and the Advisor with an "AI unavailable" notice when the status endpoint reports the model down
   - Done when a component test uploads a sample AVVNL bill (mocked API), confirms it and sees the Ajmer data site selected, and pages still render deterministic content with the model disabled

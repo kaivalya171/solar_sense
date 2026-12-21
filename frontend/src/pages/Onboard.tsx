@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { api } from "../api/client";
-import type { Battery, Job, SiteProfile, SiteProfileInput, SiteSummary } from "../api/types";
+import type { Battery, BillExtraction, Job, SiteProfile, SiteProfileInput, SiteSummary } from "../api/types";
 import { useApi } from "../api/useApi";
+import { BillUpload } from "../components/BillUpload";
 import { Card, Loaded, PageHeader } from "../components/common";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { MONTHS } from "../lib/format";
@@ -163,11 +164,40 @@ export function ProfileForm({ initial, onConfirm, submitLabel = "Confirm profile
   );
 }
 
-export function Onboard({ uploadSlot }: { uploadSlot?: ReactNode }) {
+export function draftFromBill(b: BillExtraction, template: SiteProfile | null): Draft {
+  return {
+    discom: (b.discom ?? undefined) as Draft["discom"],
+    category: b.category ?? undefined,
+    sanctioned_kw: b.sanctioned_kw ?? undefined,
+    contract_demand_kva: b.contract_demand_kva ?? undefined,
+    metering_type: (b.metering_type ?? undefined) as Draft["metering_type"],
+    monthly_units: b.monthly_units ?? undefined,
+    recorded_max_demand_kva: b.recorded_max_demand_kva ?? undefined,
+    // Not printed on bills: start from the current site's PV, battery and loads for the user to edit.
+    pv: template?.pv,
+    battery: template?.battery ?? null,
+    jobs: template?.jobs ?? [],
+    base_power_factor: template?.base_power_factor ?? 0.95,
+    notification_email: null,
+  };
+}
+
+export function Onboard({ aiDown = false }: { aiDown?: boolean }) {
   const { siteId, setSiteId } = useSite();
-  const [sites, retrySites] = useApi(() => api.get<SiteSummary[]>("/sites"), []);
+  const [tick, setTick] = useState(0);
+  const [sites, retrySites] = useApi(() => api.get<SiteSummary[]>("/sites"), [tick]);
   const [profile, retryProfile] = useApi(() => api.get<SiteProfile>(`/sites/${siteId}`), [siteId]);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [fromBill, setFromBill] = useState<Draft | null>(null);
+
+  async function confirmNew(d: Draft): Promise<Record<string, string> | null> {
+    const r = await api.post<{ site_id: string; data_site_id: string }>("/sites", { name: "Site from bill", profile: d });
+    if (!r.ok) return r.fields ?? { request: r.message };
+    setFromBill(null);
+    setSiteId(r.data.site_id);
+    setTick((t) => t + 1);
+    return null;
+  }
 
   async function confirm(d: Draft): Promise<Record<string, string> | null> {
     setSaveError(null);
@@ -197,7 +227,13 @@ export function Onboard({ uploadSlot }: { uploadSlot?: ReactNode }) {
           )}
         </Loaded>
       </Card>
-      {uploadSlot}
+      <BillUpload disabled={aiDown} onExtracted={(b) => setFromBill(draftFromBill(b, profile.state === "ready" ? profile.data : null))} />
+      {fromBill && (
+        <Card title="Check the details read from the bill" className="border-amber-300">
+          <p className="mb-3 text-sm text-slate-600">Empty fields could not be read. Fill them in, check the rest, then confirm to create the site.</p>
+          <ProfileForm initial={fromBill} onConfirm={confirmNew} submitLabel="Confirm and create site" />
+        </Card>
+      )}
       <Card title="Profile">
         {saveError && <ErrorBanner kind="error" action="Saving the profile" message={saveError} onRetry={() => setSaveError(null)} />}
         <Loaded data={profile} action="Loading the profile" retry={retryProfile}>

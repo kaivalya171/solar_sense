@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { api } from "../api/client";
 import type { Bill, NoMatch, RuleSelection } from "../api/types";
 import { useApi } from "../api/useApi";
 import { Card, CitationChip, Loaded, PageHeader } from "../components/common";
+import { RulesExplanation } from "../components/RulesExplanation";
 import { inr, MONTHS, num } from "../lib/format";
 import { useSite } from "../state/SiteContext";
 
@@ -22,7 +23,7 @@ function ruleValue(kind: string, body: unknown): string {
   return Object.entries(body as Record<string, unknown>).map(([k, v]) => `${k.replaceAll("_", " ")}: ${String(v)}`).join("; ");
 }
 
-export function Tariff({ explanationSlot }: { explanationSlot?: ReactNode }) {
+export function Tariff({ aiDown = false }: { aiDown?: boolean }) {
   const { siteId } = useSite();
   const [month, setMonth] = useState(5);
   const [rules, retryRules] = useApi(() => api.get<RuleSelection | NoMatch>(`/tariff/rules?site_id=${siteId}`), [siteId]);
@@ -31,7 +32,7 @@ export function Tariff({ explanationSlot }: { explanationSlot?: ReactNode }) {
   return (
     <div className="space-y-5">
       <PageHeader title="Tariff" subtitle="The tariff rules that apply to this site, each with the clause it comes from. Values marked Unverified still need checking against the RERC order." />
-      {explanationSlot}
+      <RulesExplanation siteId={siteId} disabled={aiDown} />
       <Card title="Applicable tariff rules">
         <Loaded data={rules} action="Loading tariff rules" retry={retryRules}>
           {(sel) =>
