@@ -21,7 +21,7 @@ class Settings(BaseSettings):
     sns_topic_arn: str = ""  # empty -> alerts stored only
     live_data: bool = False
     llm_disabled: bool = False
-    demo_date: date = date(2024, 4, 15)
+    demo_date: date = date(2024, 5, 20)  # dust season, before the monsoon
     events_secret: str = "dev-secret"
     cors_origins: str = "*"
 

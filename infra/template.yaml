@@ -17,7 +17,7 @@ Parameters:
     Description: Shared secret the hourly scheduler sends to /events
   DemoDate:
     Type: String
-    Default: "2024-04-15"
+    Default: "2024-05-20"
   LiveData:
     Type: String
     Default: "false"

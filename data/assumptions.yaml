@@ -22,9 +22,9 @@
   check_source: Latest RERC tariff order for Rajasthan DISCOMs (rerc.rajasthan.gov.in)
 
 - key: cleaning_cost_inr
-  value: {per_kwp: 30, minimum: 250}
+  value: {per_kwp: 15, minimum: 150}
   unit: INR per cleaning
-  description: Cost of one manual panel cleaning (labour and water).
+  description: Cost of one manual panel cleaning by site staff or the owner (labour and water). Cleaning advice is sensitive to this value.
   verified: false
   check_source: Local installer quote in Jaipur or Ajmer
 

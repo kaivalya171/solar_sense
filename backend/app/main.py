@@ -3,10 +3,19 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import routes_assumptions, routes_bill, routes_health, routes_sim, routes_sites, routes_tariff
+from app.api import (
+    routes_assumptions,
+    routes_bill,
+    routes_forecast,
+    routes_health,
+    routes_sim,
+    routes_sites,
+    routes_tariff,
+)
 from app.config import Settings, get_settings
 from app.core.data.profile_store import DynamoProfileStore, ProfileStore, SqliteProfileStore
 from app.core.data.sites import SiteRegistry
+from app.core.data.weather_client import WeatherClient
 from app.errors import install_error_handlers
 
 
@@ -29,13 +38,14 @@ def create_app(*, profile_store: ProfileStore | None = None) -> FastAPI:
     install_error_handlers(app)
     app.state.settings = settings
     app.state.registry = SiteRegistry(settings.data_dir, profile_store or _default_profile_store(settings))
+    app.state.weather = WeatherClient(settings.live_data)
     for router in _routers():
         app.include_router(router)
     return app
 
 
 def _routers():
-    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router, routes_sim.router]
+    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router, routes_sim.router, routes_forecast.router]
 
 
 app = create_app()

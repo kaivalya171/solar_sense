@@ -254,7 +254,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 6.2_
 
 - [ ] 7. Next-day forecast and cleaning advice
-- [ ] 7.1 Implement the forecast and cleaning advice
+- [x] 7.1 Implement the forecast and cleaning advice
   - Carry the Soiling_Ratio from the stored year up to the demo date using the profile's last cleaning date and apply it to next-day clean energy, using live or stored weather from the weather client
   - Evaluate days 1–7 as cleaning candidates over a 14-day horizon with value per kWh equal to Real_Savings divided by annual soiled energy, and the Cleaning_Cost from the Assumption_Register
   - Add the forecast endpoint returning hourly energy, data source and cleaning advice
