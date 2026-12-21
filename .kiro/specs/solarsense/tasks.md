@@ -43,7 +43,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: SiteProfile validation_
 
 - [ ] 2. Data layer: site data, sites, tariff book and live weather
-- [ ] 2.1 (P) Fetch and cache one year of data for both Demo_Sites
+- [x] 2.1 (P) Fetch and cache one year of data for both Demo_Sites
   - Write the fetch script for Jaipur and Ajmer: hourly GHI, DNI, DHI, temperature, wind and precipitation for 2024 from the Open-Meteo archive, PM2.5, PM10 and dust from the Open-Meteo air-quality API interpolated to hourly, Asia/Kolkata time, with NASA POWER as the irradiance fallback
   - Commit the cached files and each site's default profile (location, DISCOM, category, sanctioned load, Contract_Demand, Metering_Type, monthly units, PV system, battery for the Ajmer site, Deferrable_Jobs)
   - Done when each site has 8784 hourly rows for every variable and a test confirms no gaps

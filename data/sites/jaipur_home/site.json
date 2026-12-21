@@ -1,0 +1,26 @@
+{
+  "site_id": "jaipur_home",
+  "name": "Jaipur home",
+  "city": "Jaipur",
+  "latitude": 26.9124,
+  "longitude": 75.7873,
+  "data_year": 2024,
+  "profile": {
+    "discom": "JVVNL",
+    "category": "DS",
+    "sanctioned_kw": 5,
+    "contract_demand_kva": null,
+    "metering_type": "net",
+    "monthly_units": [310, 290, 340, 480, 620, 650, 560, 520, 500, 430, 330, 320],
+    "recorded_max_demand_kva": 4.1,
+    "pv": {"kwp": 3, "tilt_deg": 25, "azimuth_deg": 180, "system_loss_pct": 14, "last_cleaned": "2024-04-01"},
+    "battery": null,
+    "jobs": [
+      {"job_id": "geyser", "name": "Geyser", "kw": 2.0, "duration_h": 1, "window_start": 5, "window_end": 20, "usual_start": 6, "power_factor": 1.0},
+      {"job_id": "washing", "name": "Washing machine", "kw": 0.5, "duration_h": 1, "window_start": 8, "window_end": 22, "usual_start": 19, "power_factor": 0.9},
+      {"job_id": "water_pump", "name": "Water pump", "kw": 0.75, "duration_h": 1, "window_start": 6, "window_end": 19, "usual_start": 7, "power_factor": 0.8}
+    ],
+    "base_power_factor": 0.95,
+    "notification_email": null
+  }
+}
