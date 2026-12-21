@@ -17,7 +17,6 @@ from app.core.models import Battery, Job, PlanHourly
 H24 = range(24)
 SOLVER_TIME_LIMIT_S = 8
 MIP_GAP = 1e-4
-MIP_GAP_ABS_INR = 0.5
 
 
 @dataclass(frozen=True)
@@ -172,7 +171,10 @@ def _build(inp: PlanInput, slack: bool) -> tuple[pulp.LpProblem, dict]:
     prob = pulp.LpProblem("solarsense_day_ahead", pulp.LpMinimize)
     v = lambda name, **kw: {h: prob.add_variable(f"{name}_{h}", lowBound=0, **kw) for h in hs}  # noqa: E731
     imp, exp, cur = v("imp"), v("exp"), v("cur")
-    grid_mode = v("grid", cat="Binary")
+    # Importing and exporting in the same hour only pays when an export is worth more than an
+    # import; only then are grid-mode binaries needed.
+    need_grid_mode = any(inp.export_rate[h] > inp.import_rate[h] for h in hs)
+    grid_mode = v("grid", cat="Binary") if need_grid_mode else None
     bat = useful_battery(inp)
     if bat is not None:
         ch, dis, soc = v("ch", upBound=bat.max_power_kw), v("dis", upBound=bat.max_power_kw), v("soc")
@@ -201,10 +203,11 @@ def _build(inp: PlanInput, slack: bool) -> tuple[pulp.LpProblem, dict]:
         prob += supply == demand, f"balance_{h}"
         rhs = inp.contract_demand_kva + (sigma if slack else 0)
         prob += imp[h] + inp.base_kwh[h] * tb + job_q[h] <= rhs, f"cd_{h}"
-        m_imp = inp.contract_demand_kva + (1e4 if slack else 0)
-        prob += imp[h] <= m_imp * grid_mode[h], f"imp_mode_{h}"
-        m_exp = inp.pv_kwh[h] + (bat.max_power_kw if bat else 0) + 1e-6
-        prob += exp[h] <= m_exp * (1 - grid_mode[h]), f"exp_mode_{h}"
+        if grid_mode is not None:
+            m_imp = inp.contract_demand_kva + (1e4 if slack else 0)
+            prob += imp[h] <= m_imp * grid_mode[h], f"imp_mode_{h}"
+            m_exp = inp.pv_kwh[h] + (bat.max_power_kw if bat else 0) + 1e-6
+            prob += exp[h] <= m_exp * (1 - grid_mode[h]), f"exp_mode_{h}"
         if math.isfinite(inp.export_cap_kwh[h]):
             prob += exp[h] <= inp.export_cap_kwh[h], f"exp_cap_{h}"
         if bat:
@@ -227,7 +230,9 @@ def _build(inp: PlanInput, slack: bool) -> tuple[pulp.LpProblem, dict]:
 
 
 def _solve(prob: pulp.LpProblem):
-    return prob.solve(pulp.HiGHS(msg=False, timeLimit=SOLVER_TIME_LIMIT_S, gapRel=MIP_GAP, gapAbs=MIP_GAP_ABS_INR))
+    # HiGHS presolve returned a wrong "optimal" objective on a small big-M instance
+    # (see Implementation Notes); the day-ahead model is small, so presolve stays off.
+    return prob.solve(pulp.HiGHS(msg=False, timeLimit=SOLVER_TIME_LIMIT_S, gapRel=MIP_GAP, presolve="off"))
 
 
 def _val(x) -> float:

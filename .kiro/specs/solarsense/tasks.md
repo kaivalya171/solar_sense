@@ -491,3 +491,5 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 - PuLP 4.3 on this machine lists only HiGHS as available (no bundled CBC); the design's CBC fallback is not available locally.
 - The SAM template passes `cfn-lint` (run with `uvx cfn-lint infra/template.yaml`).
 - Plan preview (8.1) builds its input in `optimizer/inputs.py`; under gross metering all PV is sold, so the planner sees zero on-site solar. A shared `Services` object in `app/services.py` wires registry, weather, forecast and planner for the routes.
+- PuLP 4 API: create variables with `prob.add_variable(name, lowBound=..., cat=...)`; `prob.solve()` returns stats with `.status` (`pulp.LpSolveStatus`) and `.has_solution`.
+- HiGHS presolve returned a wrong "optimal" objective (18 instead of 17) on a small big-M instance found by Property 17; the Planner solves with `presolve="off"` and adds grid-mode binaries only when some export rate exceeds the import rate.
