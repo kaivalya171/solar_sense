@@ -7,14 +7,14 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 ## Tasks
 
 - [ ] 1. Foundation: project scaffolding, shared models and infrastructure
-- [ ] 1.1 Set up the backend project and health endpoints
+- [x] 1.1 Set up the backend project and health endpoints
   - Create the uv-managed backend project with FastAPI, Pydantic v2, pytest, Hypothesis (profile with 100 examples) and ruff
   - Add the app factory, environment-based settings (model id, region, table, buckets, live-data flag, LLM-disabled flag, demo date, events secret) and the shared error envelope
   - Add the health endpoint and a status endpoint that reports API and language-model availability (model probe stubbed until task 11.1)
   - Done when the test suite runs green with a passing health and status test and ruff reports no issues
   - _Requirements: 14.3_
 
-- [ ] 1.2 Define shared domain models and the Assumption_Register
+- [x] 1.2 Define shared domain models and the Assumption_Register
   - Implement the domain types from the design (Citation, Slab, ToDWindow, DemandRule, ExportRule, TariffRule, Job, Battery, PVSystem, SiteProfile, BillLine, Bill, Plan, Alert, Assumption) with the profile validation rules, including the domestic Contract_Demand default
   - Create the Assumption_Register file with every unverified key listed in the design, each with value, unit, description, verified flag and source to check
   - Add the register loader and the assumptions endpoint returning all entries
