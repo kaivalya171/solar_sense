@@ -1,11 +1,14 @@
 """FastAPI application factory."""
 
+from datetime import timedelta
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import (
     routes_assumptions,
     routes_bill,
+    routes_events,
     routes_forecast,
     routes_health,
     routes_plans,
@@ -17,6 +20,7 @@ from app.config import Settings, get_settings
 from app.core.data.profile_store import DynamoProfileStore, ProfileStore, SqliteProfileStore
 from app.core.data.sites import SiteRegistry
 from app.core.data.weather_client import WeatherClient
+from app.core.plans.monitor import Monitor
 from app.core.plans.notifier import Notifier
 from app.core.plans.store import PlanStore
 from app.core.plans.store_dynamo import DynamoPlanStore
@@ -57,13 +61,18 @@ def create_app(*, profile_store: ProfileStore | None = None, plan_store: PlanSto
     app.state.notifier = Notifier(app.state.plan_store, settings.sns_topic_arn, settings.aws_region)
     app.state.on_approved = lambda plan: app.state.notifier.plan_approved(
         plan, app.state.registry.get_profile(plan.site_id).jobs, plan.created_at.now(plan.created_at.tzinfo))
+    svc = app.state.services
+    app.state.monitor = Monitor(app.state.plan_store, app.state.notifier,
+                                plan_day_fn=lambda: svc.today + timedelta(days=1),
+                                forecast_fn=lambda site_id: svc.forecast(site_id).hourly_kwh,
+                                plan_input_fn=svc.plan_input)
     for router in _routers():
         app.include_router(router)
     return app
 
 
 def _routers():
-    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router, routes_sim.router, routes_forecast.router, routes_plans.router]
+    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router, routes_sim.router, routes_forecast.router, routes_plans.router, routes_events.router]
 
 
 app = create_app()

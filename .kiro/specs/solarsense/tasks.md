@@ -297,7 +297,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 8.2_
   - _Requirements: 10.7, 10.8_
 
-- [ ] 8.5 Implement the Hourly_Check, Inject_Cloud and the scheduler handler
+- [x] 8.5 Implement the Hourly_Check, Inject_Cloud and the scheduler handler
   - Compute deviation over the remaining hours and create a replan Proposed plan above 15% with started jobs fixed and the planned state of charge as the start; project apparent power for the Approved schedule and warn for each hour above 90% of Contract_Demand
   - Add the Inject_Cloud endpoint (validated hours and fraction, stored override, immediate check) and the events endpoint that checks the shared secret and runs the check for every site in the active index
   - Done when a demo test approves a plan, injects a cloud, and sees a replan proposal and a warning while the Approved plan stays unchanged, and a wrong secret returns 403

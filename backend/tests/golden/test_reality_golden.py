@@ -16,7 +16,7 @@ from app.core.reality.service import site_reality
 
 GOLDEN = {  # INR per year, rounded
     "jaipur_home": {"N0": 41739, "N5": 31350},
-    "ajmer_school": {"N0": 565325, "N5": 440092},
+    "ajmer_school": {"N0": 546024, "N5": 440324},
 }
 
 

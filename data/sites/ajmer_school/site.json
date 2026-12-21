@@ -9,10 +9,10 @@
     "discom": "AVVNL",
     "category": "NDS",
     "sanctioned_kw": 50,
-    "contract_demand_kva": 40,
+    "contract_demand_kva": 30,
     "metering_type": "net",
     "monthly_units": [4200, 4000, 4600, 5600, 6400, 5200, 4700, 4900, 5100, 4800, 4300, 4200],
-    "recorded_max_demand_kva": 34.5,
+    "recorded_max_demand_kva": 27.5,
     "pv": {"kwp": 30, "tilt_deg": 22, "azimuth_deg": 180, "system_loss_pct": 14, "last_cleaned": "2024-03-25"},
     "battery": {
       "usable_kwh": 20, "max_power_kw": 10, "soc_min_kwh": 2, "soc_max_kwh": 19,
