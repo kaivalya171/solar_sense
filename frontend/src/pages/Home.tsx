@@ -239,13 +239,17 @@ export function Home() {
   const rawChg = sampleHourly(plan?.hourly.charge_kwh, selectedHour);
   const rawDis = sampleHourly(plan?.hourly.discharge_kwh, selectedHour);
 
-  // Actual PV depends directly on sun angle along the sky arc and sky clarity.
-  const pv = sun.isDay ? basePv * skyFactor : 0;
+  // Actual PV generation follows sun altitude along the sky arc and sky clarity,
+  // and grid/battery flows rebalance to conserve energy at every step.
+  const peakPlanPv = plan ? Math.max(...plan.hourly.pv_kwh, 0) : 0;
+  const pv = sun.isDay && peakPlanPv > 0
+    ? Number((peakPlanPv * Math.pow(sun.alt, 1.15) * skyFactor).toFixed(2))
+    : 0;
   let chg = rawChg;
   let dis = rawDis;
   let imp = rawImp;
   let exp = rawExp;
-  if (skyFactor !== 1 || !Number.isInteger(selectedHour)) {
+  if (Math.abs(pv - basePv) > 0.01) {
     const net = pv - load;
     if (net >= 0) {
       chg = Math.min(rawChg, net);
@@ -459,7 +463,7 @@ export function Home() {
                   ))}
                   {/* Panel sunlit sheen synced with solar generation */}
                   <polygon
-                    points="552,240 856,162 980,276 686,360"
+                    points="565,260 865,176 982,276 684,358"
                     fill="#ff9c5f"
                     opacity={0.04 + sunDrive * 0.16}
                   />
