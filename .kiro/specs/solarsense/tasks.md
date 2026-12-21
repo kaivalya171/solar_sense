@@ -289,7 +289,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 10.1, 10.2, 10.3, 10.4**
   - _Depends: 8.2_
 
-- [ ] 8.4 (P) Implement notifications and the alerts endpoint
+- [x] 8.4 (P) Implement notifications and the alerts endpoint
   - Store each alert and publish it to the SNS topic; on plan approval publish the job start times; log SNS failures while keeping the stored alert
   - Add the alerts endpoint and call the approval notification from the approve endpoint
   - Done when tests with a stubbed SNS client show replan, warning and approval messages published, and a failing publish still leaves the alert listed

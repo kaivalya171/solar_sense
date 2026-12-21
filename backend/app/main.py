@@ -17,6 +17,7 @@ from app.config import Settings, get_settings
 from app.core.data.profile_store import DynamoProfileStore, ProfileStore, SqliteProfileStore
 from app.core.data.sites import SiteRegistry
 from app.core.data.weather_client import WeatherClient
+from app.core.plans.notifier import Notifier
 from app.core.plans.store import PlanStore
 from app.core.plans.store_dynamo import DynamoPlanStore
 from app.core.plans.store_sqlite import SqlitePlanStore
@@ -53,7 +54,9 @@ def create_app(*, profile_store: ProfileStore | None = None, plan_store: PlanSto
     app.state.services = Services(settings, app.state.registry, app.state.weather)
     app.state.shifted_energy = lambda _reg, site_id: app.state.services.shifted_energy(site_id)
     app.state.plan_store = plan_store or _default_plan_store(settings)
-    app.state.on_approved = lambda plan: None  # replaced by the Notifier (task 8.4)
+    app.state.notifier = Notifier(app.state.plan_store, settings.sns_topic_arn, settings.aws_region)
+    app.state.on_approved = lambda plan: app.state.notifier.plan_approved(
+        plan, app.state.registry.get_profile(plan.site_id).jobs, plan.created_at.now(plan.created_at.tzinfo))
     for router in _routers():
         app.include_router(router)
     return app

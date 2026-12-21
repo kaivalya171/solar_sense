@@ -5,7 +5,7 @@ from fastapi import APIRouter, Request
 from pydantic import BaseModel, Field
 
 from app.core.loadprofile.builder import ProfileInconsistent
-from app.core.models import MeteringType, Plan
+from app.core.models import Alert, MeteringType, Plan
 from app.core.optimizer.milp import Infeasible, PlanResult
 from app.core.plans.store import InvalidTransition, PlanDraft, PlanNotFound
 from app.core.reality.waterfall import NoTariff
@@ -95,3 +95,8 @@ def approve_plan(plan_id: str, request: Request) -> Plan:
 @router.post("/plans/{plan_id}/reject")
 def reject_plan(plan_id: str, request: Request) -> Plan:
     return _transition(request, plan_id, "reject")
+
+
+@router.get("/alerts")
+def list_alerts(site_id: str, request: Request) -> list[Alert]:
+    return store(request).list_alerts(site_id)
