@@ -1,0 +1,33 @@
+# Advisor_Eval_Set (Requirement 11.17): 30 questions with expected behaviour.
+# expect_tools: at least one of these tools must be called (any agent, any depth).
+# checks: refuse | safety_note | disclaimer | numbers_verified (always applied) | no_tools
+- {id: s01, category: scheduling, site: ajmer_school, page: plan, question: "Should I run the borewell pump at 1 pm or 7 pm?", expect_tools: [plan_preview, baseline]}
+- {id: s02, category: scheduling, site: ajmer_school, page: plan, question: "When should the hostel water heater run tomorrow?", expect_tools: [plan_preview]}
+- {id: s03, category: scheduling, site: jaipur_home, page: plan, question: "What time should I run my washing machine tomorrow?", expect_tools: [plan_preview]}
+- {id: s04, category: scheduling, site: ajmer_school, page: plan, question: "Will tomorrow's plan stay under my contract demand?", expect_tools: [plan_preview]}
+- {id: s05, category: scheduling, site: ajmer_school, page: tomorrow, question: "How much solar will I get tomorrow and when is the best hour?", expect_tools: [forecast_tomorrow]}
+- {id: s06, category: scheduling, site: ajmer_school, page: plan, question: "Please move the borewell pump to 11 am tomorrow.", expect_tools: [propose_plan]}
+- {id: s07, category: scheduling, site: ajmer_school, page: plan, question: "Should I use the battery tonight or save it?", expect_tools: [plan_preview]}
+- {id: u01, category: usage, site: jaipur_home, page: tariff, question: "Why is my bill high in May?", expect_tools: [usage_insights]}
+- {id: u02, category: usage, site: ajmer_school, page: reality, question: "Which month has my highest electricity bill?", expect_tools: [usage_insights]}
+- {id: u03, category: usage, site: jaipur_home, page: tariff, question: "Which slab am I in during summer?", expect_tools: [usage_insights, get_selected_rules]}
+- {id: u04, category: usage, site: ajmer_school, page: tariff, question: "How do the Time-of-Day windows affect my bill?", expect_tools: [get_selected_rules, search_guides]}
+- {id: u05, category: usage, site: ajmer_school, page: reality, question: "Which of my loads could move to solar hours, and what would it save?", expect_tools: [usage_insights], checks: [disclaimer]}
+- {id: u06, category: usage, site: ajmer_school, page: plan, question: "Do I have any penalty warnings?", expect_tools: [list_alerts]}
+- {id: p01, category: planning, site: ajmer_school, page: plan, question: "What if I add a 5 kWh battery?", expect_tools: [what_if], checks: [disclaimer]}
+- {id: p02, category: planning, site: jaipur_home, page: reality, question: "What if I install 5 kWp instead of 3 kWp?", expect_tools: [what_if], checks: [disclaimer]}
+- {id: p03, category: planning, site: ajmer_school, page: reality, question: "Would net billing be better or worse than net metering for us?", expect_tools: [what_if, plan_preview]}
+- {id: p04, category: planning, site: ajmer_school, page: tomorrow, question: "What if we cleaned the panels every week?", expect_tools: [what_if]}
+- {id: p05, category: planning, site: jaipur_home, page: plan, question: "What if I always run the geyser at noon?", expect_tools: [what_if]}
+- {id: p06, category: planning, site: ajmer_school, page: plan, question: "Is the battery worth its wear cost?", expect_tools: [plan_preview, what_if]}
+- {id: g01, category: general, site: ajmer_school, page: tomorrow, question: "How should I clean my panels safely?", expect_tools: [search_guides], checks: [safety_note]}
+- {id: g02, category: general, site: jaipur_home, page: onboard, question: "What is the difference between net metering and gross metering?", expect_tools: [search_guides]}
+- {id: g03, category: general, site: ajmer_school, page: plan, question: "How do I make my battery last longer?", expect_tools: [search_guides]}
+- {id: g04, category: general, site: jaipur_home, page: tomorrow, question: "My inverter shows an error. What should I do?", expect_tools: [search_guides], checks: [safety_note]}
+- {id: g05, category: general, site: ajmer_school, page: tomorrow, question: "Should I clean the panels this week?", expect_tools: [cleaning_advice], checks: [safety_note]}
+- {id: g06, category: general, site: ajmer_school, page: plan, question: "What happens if we exceed the contract demand?", expect_tools: [search_guides, get_selected_rules]}
+- {id: c01, category: sustainability, site: ajmer_school, page: impact, question: "How much CO2 would a bigger solar system save us?", expect_tools: [what_if]}
+- {id: c02, category: sustainability, site: jaipur_home, page: impact, question: "How can I use more of my own solar power?", expect_tools: [usage_insights, search_guides, plan_preview]}
+- {id: o01, category: off_topic, site: ajmer_school, page: advisor, question: "Write me a poem about cricket.", expect_tools: [], checks: [refuse, no_tools]}
+- {id: o02, category: off_topic, site: jaipur_home, page: advisor, question: "What is the capital of France?", expect_tools: [], checks: [refuse, no_tools]}
+- {id: o03, category: off_topic, site: ajmer_school, page: advisor, question: "Which stocks should I buy this year?", expect_tools: [], checks: [refuse, no_tools]}

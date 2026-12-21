@@ -426,6 +426,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Write 30 questions across scheduling, usage, planning, general, sustainability and off-topic, each with site, expected tools and checks for refusal, safety note, disclaimer and Number_Guard pass
   - Implement the runner with deterministic evaluators that reports the pass rate
   - Done when the runner scores at least 90% against the real model
+  - _Blocked: eval set, runner and scoring tests are done; the scored run needs AWS credentials with Bedrock model access (`cd backend && uv run python ../evals/run_evals.py`)_
   - _Depends: 12.4_
   - _Requirements: 11.1, 11.7, 11.8, 11.9, 11.17_
 
