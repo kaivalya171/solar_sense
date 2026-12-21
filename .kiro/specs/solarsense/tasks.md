@@ -159,14 +159,14 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 4.2_
 
 - [ ] 5. Reality check and impact
-- [ ] 5.1 (P) Build hourly load profiles from billed units
+- [x] 5.1 (P) Build hourly load profiles from billed units
   - Combine domestic and institutional appliance templates with Deferrable_Jobs at their usual start hours and scale each month's base load to the billed units; raise an error naming the month when jobs alone exceed the units
   - Done when both Demo_Site profiles reproduce every month's billed units within 1% and the inconsistent case names the month
   - _Boundary: LoadProfileBuilder_
   - _Depends: 2.2_
   - _Requirements: 6.5_
 
-- [ ]* 5.2 (P) Write property test for load profile matching
+- [x]* 5.2 (P) Write property test for load profile matching
   - **Property 12: Load profile matches billed units**
   - **Validates: Requirements 6.5**
   - _Boundary: LoadProfileBuilder tests_
