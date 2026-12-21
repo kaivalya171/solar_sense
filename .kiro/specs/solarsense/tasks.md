@@ -6,7 +6,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 
 ## Tasks
 
-- [ ] 1. Foundation: project scaffolding, shared models and infrastructure
+- [x] 1. Foundation: project scaffolding, shared models and infrastructure
 - [x] 1.1 Set up the backend project and health endpoints
   - Create the uv-managed backend project with FastAPI, Pydantic v2, pytest, Hypothesis (profile with 100 examples) and ruff
   - Add the app factory, environment-based settings (model id, region, table, buckets, live-data flag, LLM-disabled flag, demo date, events secret) and the shared error envelope
@@ -34,6 +34,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Add Makefile targets for dev, test, build, deploy and smoke, and the smoke-test script
   - Before any deployment, confirm the AWS account and region with the user
   - Done when template validation passes and the container image builds locally
+  - Status: template passes cfn-lint; the local image build is not verified yet because Docker is not installed. Build the image before starting 13.3
   - _Boundary: Infrastructure_
   - _Requirements: 10.10, 14.2, 14.6_
 
@@ -42,7 +43,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 2.4**
   - _Boundary: SiteProfile validation_
 
-- [ ] 2. Data layer: site data, sites, tariff book and live weather
+- [x] 2. Data layer: site data, sites, tariff book and live weather
 - [x] 2.1 (P) Fetch and cache one year of data for both Demo_Sites
   - Write the fetch script for Jaipur and Ajmer: hourly GHI, DNI, DHI, temperature, wind and precipitation for 2024 from the Open-Meteo archive, PM2.5, PM10 and dust from the Open-Meteo air-quality API interpolated to hourly, Asia/Kolkata time, with NASA POWER as the irradiance fallback
   - Commit the cached files and each site's default profile (location, DISCOM, category, sanctioned load, Contract_Demand, Metering_Type, monthly units, PV system, battery for the Ajmer site, Deferrable_Jobs)
@@ -76,7 +77,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: WeatherClient_
   - _Requirements: 1.5, 1.6_
 
-- [ ] 3. Billing engine and rule selection
+- [x] 3. Billing engine and rule selection
 - [x] 3.1 Implement deterministic rule selection
   - Select the single matching category and every applicable rule for a profile's DISCOM, category, sanctioned load, Contract_Demand and Metering_Type; report the failing profile fields when nothing matches
   - Add the tariff rules endpoint returning the selection with citations
@@ -132,7 +133,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: RuleSelector tests_
   - _Depends: 3.1_
 
-- [ ] 4. Solar yield with dust soiling
+- [x] 4. Solar yield with dust soiling
 - [x] 4.1 (P) Compute clean hourly AC energy
   - Use solar position, plane-of-array transposition, cell temperature, PVWatts DC and system losses, and the PVWatts inverter model on the stored year
   - Done when each Demo_Site's annual specific yield falls inside the band recorded in the Assumption_Register and a hotter hour yields less than a cooler hour at equal irradiance
@@ -158,7 +159,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: YieldSimulator tests_
   - _Depends: 4.2_
 
-- [ ] 5. Reality check and impact
+- [x] 5. Reality check and impact
 - [x] 5.1 (P) Build hourly load profiles from billed units
   - Combine domestic and institutional appliance templates with Deferrable_Jobs at their usual start hours and scale each month's base load to the billed units; raise an error naming the month when jobs alone exceed the units
   - Done when both Demo_Site profiles reproduce every month's billed units within 1% and the inconsistent case names the month
@@ -190,7 +191,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 6.4**
   - _Depends: 5.3_
 
-- [ ] 6. Day-ahead planner
+- [x] 6. Day-ahead planner
 - [x] 6.1 Build the MILP for deferrable jobs under contract demand
   - Model job start binaries inside windows, hourly energy balance with curtailment, reactive power from power factors, the linear apparent-power bound against Contract_Demand, grid import and export modes, and the import-cost-minus-export-value objective using the marginal and export rate functions
   - Compute the Baseline_Schedule and its cost, the shifted energy into solar-hour windows, and the brute-force reference for small instances
@@ -253,7 +254,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: Planner tests_
   - _Depends: 6.2_
 
-- [ ] 7. Next-day forecast and cleaning advice
+- [x] 7. Next-day forecast and cleaning advice
 - [x] 7.1 Implement the forecast and cleaning advice
   - Carry the Soiling_Ratio from the stored year up to the demo date using the profile's last cleaning date and apply it to next-day clean energy, using live or stored weather from the weather client
   - Evaluate days 1–7 as cleaning candidates over a 14-day horizon with value per kWh equal to Real_Savings divided by annual soiled energy, and the Cleaning_Cost from the Assumption_Register
@@ -268,7 +269,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 7.1_
 
 - [ ] 8. Plans: preview, store, monitoring and notifications
-- [ ] 8.1 Add the plan preview endpoint
+- [x] 8.1 Add the plan preview endpoint
   - Build the plan input from the site profile, the Forecast_Agent's next-day energy (default), the load profile and the month-to-date units; accept battery pack cost and Metering_Type overrides; store nothing
   - Return the plan, Baseline_Cost and shifted energy, and add the shifted energy to the impact endpoint
   - Done when the endpoint returns a plan for both Demo_Sites using forecast energy by default, and a benchmark with 10 jobs plus a battery finishes in under 10 seconds
@@ -489,3 +490,4 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 - Local toolchain: uv is installed under `~/Library/Python/3.9/bin` (add it to PATH); uv manages Python 3.12. Docker, the SAM CLI and the AWS CLI are not installed yet, so the container image build (1.4) and deploy (13.3) are unverified until they are.
 - PuLP 4.3 on this machine lists only HiGHS as available (no bundled CBC); the design's CBC fallback is not available locally.
 - The SAM template passes `cfn-lint` (run with `uvx cfn-lint infra/template.yaml`).
+- Plan preview (8.1) builds its input in `optimizer/inputs.py`; under gross metering all PV is sold, so the planner sees zero on-site solar. A shared `Services` object in `app/services.py` wires registry, weather, forecast and planner for the routes.
