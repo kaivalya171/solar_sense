@@ -21,7 +21,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Done when the assumptions endpoint lists every register key with `verified: false` and invalid profiles fail validation with per-field reasons
   - _Requirements: 2.4, 12.5, 12.7_
 
-- [ ] 1.3 Set up the frontend shell
+- [x] 1.3 Set up the frontend shell
   - Create the Vite, React, strict TypeScript, Tailwind CSS, Recharts and React Router project with Vitest and Testing Library
   - Build the layout with a header that links to the eight pages (Onboard, Tariff, Reality, Tomorrow, Plan, Advisor, Impact, Assumptions) and shows service reachability from the health and status endpoints
   - Add the typed API client with retry, busy (HTTP 429) handling and an SSE event reader, the shared response types, the current-site context and the error banner with Retry and a busy variant
