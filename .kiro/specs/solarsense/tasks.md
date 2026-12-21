@@ -205,49 +205,49 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Done when unit tests show the battery cycles when peak prices exceed wear cost, stays idle when wear cost is higher, and returns hourly battery arrays
   - _Requirements: 9.1, 9.2, 9.3, 9.4, 9.5, 9.6_
 
-- [ ] 6.3 (P) Write property test for job placement
+- [x] 6.3 (P) Write property test for job placement
   - **Property 14: Every job runs once, fully, inside its window**
   - **Validates: Requirements 8.1, 8.2**
   - _Boundary: Planner tests_
   - _Depends: 6.1_
 
-- [ ] 6.4 (P) Write property test for the contract-demand limit
+- [x] 6.4 (P) Write property test for the contract-demand limit
   - **Property 15: Contract demand is never exceeded**
   - **Validates: Requirements 8.3**
   - _Boundary: Planner tests_
   - _Depends: 6.1_
 
-- [ ] 6.5 (P) Write property test for energy balance
+- [x] 6.5 (P) Write property test for energy balance
   - **Property 16: Hourly energy balance**
   - **Validates: Requirements 8.4**
   - _Boundary: Planner tests_
   - _Depends: 6.1_
 
-- [ ]* 6.6 (P) Write property test for optimality on small instances
+- [x]* 6.6 (P) Write property test for optimality on small instances
   - **Property 17: Optimal on small instances**
   - **Validates: Requirements 8.5**
   - _Boundary: Planner tests_
   - _Depends: 6.1_
 
-- [ ]* 6.7 (P) Write property test for cost against baseline
+- [x]* 6.7 (P) Write property test for cost against baseline
   - **Property 18: Plan never costs more than a feasible baseline**
   - **Validates: Requirements 8.7**
   - _Boundary: Planner tests_
   - _Depends: 6.1_
 
-- [ ]* 6.8 (P) Write property test for battery bounds and exclusivity
+- [x]* 6.8 (P) Write property test for battery bounds and exclusivity
   - **Property 19: Battery stays in bounds and never charges and discharges together**
   - **Validates: Requirements 9.2, 9.3**
   - _Boundary: Planner tests_
   - _Depends: 6.2_
 
-- [ ]* 6.9 (P) Write property test for uneconomic battery use
+- [x]* 6.9 (P) Write property test for uneconomic battery use
   - **Property 20: Uneconomic battery is not discharged**
   - **Validates: Requirements 9.5**
   - _Boundary: Planner tests_
   - _Depends: 6.2_
 
-- [ ]* 6.10 (P) Write property test for the export cap
+- [x]* 6.10 (P) Write property test for the export cap
   - **Property 21: Export stays under the cap**
   - **Validates: Requirements 9.6**
   - _Boundary: Planner tests_

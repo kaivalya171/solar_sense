@@ -16,7 +16,8 @@ from app.core.models import Battery, Job, PlanHourly
 
 H24 = range(24)
 SOLVER_TIME_LIMIT_S = 8
-MIP_GAP = 0.001
+MIP_GAP = 1e-4
+MIP_GAP_ABS_INR = 0.5
 
 
 @dataclass(frozen=True)
@@ -156,13 +157,23 @@ def _with_prior(inp: PlanInput, hourly: PlanHourly) -> PlanHourly:
     return PlanHourly(**data)
 
 
+def useful_battery(inp: PlanInput) -> Battery | None:
+    """A battery whose wear cost per kWh exceeds every import and export rate can never lower the
+    day's cost (each discharged kWh saves at most the highest rate), so it stays idle (Requirement 9.5)."""
+    bat = inp.battery
+    if bat is None:
+        return None
+    top = max(max(inp.import_rate[inp.first_hour:]), max(inp.export_rate[inp.first_hour:]))
+    return None if bat.wear_cost_inr_per_kwh > top else bat
+
+
 def _build(inp: PlanInput, slack: bool) -> tuple[pulp.LpProblem, dict]:
     hs = range(inp.first_hour, 24)
     prob = pulp.LpProblem("solarsense_day_ahead", pulp.LpMinimize)
     v = lambda name, **kw: {h: prob.add_variable(f"{name}_{h}", lowBound=0, **kw) for h in hs}  # noqa: E731
     imp, exp, cur = v("imp"), v("exp"), v("cur")
     grid_mode = v("grid", cat="Binary")
-    bat = inp.battery
+    bat = useful_battery(inp)
     if bat is not None:
         ch, dis, soc = v("ch", upBound=bat.max_power_kw), v("dis", upBound=bat.max_power_kw), v("soc")
         bat_mode = v("bat", cat="Binary")
@@ -216,7 +227,7 @@ def _build(inp: PlanInput, slack: bool) -> tuple[pulp.LpProblem, dict]:
 
 
 def _solve(prob: pulp.LpProblem):
-    return prob.solve(pulp.HiGHS(msg=False, timeLimit=SOLVER_TIME_LIMIT_S, gapRel=MIP_GAP))
+    return prob.solve(pulp.HiGHS(msg=False, timeLimit=SOLVER_TIME_LIMIT_S, gapRel=MIP_GAP, gapAbs=MIP_GAP_ABS_INR))
 
 
 def _val(x) -> float:
