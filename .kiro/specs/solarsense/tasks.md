@@ -284,7 +284,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 1.2, 2.2_
   - _Requirements: 10.1, 10.2, 10.3, 10.4, 11.16_
 
-- [ ] 8.3 Write property test for the plan lifecycle
+- [x] 8.3 Write property test for the plan lifecycle
   - **Property 22: Plan lifecycle invariants**
   - **Validates: Requirements 10.1, 10.2, 10.3, 10.4**
   - _Depends: 8.2_
