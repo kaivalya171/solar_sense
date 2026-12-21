@@ -1,0 +1,90 @@
+{
+  "jvvnl_domestic.pdf": {
+    "discom": "JVVNL",
+    "category": "DS",
+    "sanctioned_kw": 5.0,
+    "contract_demand_kva": null,
+    "metering_type": "net",
+    "monthly_units": [
+      310,
+      290,
+      340,
+      480,
+      620,
+      650,
+      560,
+      520,
+      500,
+      430,
+      330,
+      320
+    ],
+    "recorded_max_demand_kva": 4.1
+  },
+  "jvvnl_non_domestic.pdf": {
+    "discom": "JVVNL",
+    "category": "NDS",
+    "sanctioned_kw": 25.0,
+    "contract_demand_kva": 20.0,
+    "metering_type": "gross",
+    "monthly_units": [
+      2200,
+      2100,
+      2400,
+      2900,
+      3300,
+      3100,
+      2600,
+      2700,
+      2900,
+      2800,
+      2500,
+      2300
+    ],
+    "recorded_max_demand_kva": 17.8
+  },
+  "avvnl_domestic.pdf": {
+    "discom": "AVVNL",
+    "category": "DS",
+    "sanctioned_kw": 3.0,
+    "contract_demand_kva": null,
+    "metering_type": "net_billing",
+    "monthly_units": [
+      205,
+      200,
+      230,
+      310,
+      400,
+      420,
+      390,
+      360,
+      340,
+      280,
+      220,
+      210
+    ],
+    "recorded_max_demand_kva": 2.6
+  },
+  "avvnl_non_domestic.pdf": {
+    "discom": "AVVNL",
+    "category": "NDS",
+    "sanctioned_kw": 50.0,
+    "contract_demand_kva": 30.0,
+    "metering_type": "net",
+    "monthly_units": [
+      4200,
+      4000,
+      4600,
+      5600,
+      6400,
+      5200,
+      4700,
+      4900,
+      5100,
+      4800,
+      4300,
+      4200
+    ],
+    "recorded_max_demand_kva": 27.5
+  }
+}

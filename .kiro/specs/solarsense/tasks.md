@@ -357,7 +357,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 12.2, 3.4**
   - _Depends: 11.1_
 
-- [ ] 11.3 (P) Generate the synthetic sample bills
+- [x] 11.3 (P) Generate the synthetic sample bills
   - Write the bill generator producing four PDFs that follow the JVVNL and AVVNL layouts (one domestic and one non-domestic per DISCOM) with made-up names and numbers, plus a JSON file of the expected field values
   - Done when the four PDFs and the expected-values file exist and a test confirms each PDF contains the expected values
   - _Boundary: SampleBills_
