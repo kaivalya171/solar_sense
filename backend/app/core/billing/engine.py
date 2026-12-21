@@ -62,12 +62,13 @@ def marginal_rate(rules: RuleSelection, month_to_date_units: float, hour: int, t
 
 
 def export_rate(rules: RuleSelection, month_to_date_units: float, hour: int) -> float:
-    """Value of one exported kWh. Under net metering an export offsets a slab-rate import unit."""
+    """Value of one exported kWh. Under net metering an export offsets an import unit of the same
+    ToD slot, so it is worth that hour's import rate (Planner approximation)."""
     rule = rules.export
     if rule is None:
         return 0.0
     if rule.body.metering_type == "net":
-        return slab_rate_at(rules.energy.body, month_to_date_units)
+        return marginal_rate(rules, month_to_date_units, hour)
     return rule.body.export_rate_inr_per_kwh
 
 

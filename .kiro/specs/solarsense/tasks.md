@@ -191,7 +191,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 5.3_
 
 - [ ] 6. Day-ahead planner
-- [ ] 6.1 Build the MILP for deferrable jobs under contract demand
+- [x] 6.1 Build the MILP for deferrable jobs under contract demand
   - Model job start binaries inside windows, hourly energy balance with curtailment, reactive power from power factors, the linear apparent-power bound against Contract_Demand, grid import and export modes, and the import-cost-minus-export-value objective using the marginal and export rate functions
   - Compute the Baseline_Schedule and its cost, the shifted energy into solar-hour windows, and the brute-force reference for small instances
   - On infeasibility, re-solve with a contract-demand slack and return the smallest Contract_Demand that allows a plan
@@ -199,7 +199,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 3.3_
   - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 13.3_
 
-- [ ] 6.2 Add the battery, export cap and wear cost
+- [x] 6.2 Add the battery, export cap and wear cost
   - Add charge, discharge and state-of-charge variables with efficiency, bounds, charge-or-discharge exclusivity and an end state of charge no lower than the start
   - Charge the Battery_Wear_Cost per kWh discharged from pack cost, cycle life and usable capacity, and limit hourly export to the Export_Cap
   - Done when unit tests show the battery cycles when peak prices exceed wear cost, stays idle when wear cost is higher, and returns hourly battery arrays

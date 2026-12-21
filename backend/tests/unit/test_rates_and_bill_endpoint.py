@@ -33,7 +33,7 @@ def test_marginal_rate(mtd, hour, expected):
 
 def test_export_rate_by_metering_type():
     rules, _ = sel(metering_type="net")
-    assert export_rate(rules, 200, 12) == pytest.approx(7.35)  # offsets a slab-rate unit
+    assert export_rate(rules, 200, 12) == pytest.approx(7.35 * 0.8)  # offsets a solar-slot import unit
     rules, _ = sel(metering_type="gross")
     assert export_rate(rules, 200, 12) == pytest.approx(3.26)
     rules, p = sel(metering_type="net_billing")
