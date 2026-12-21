@@ -268,7 +268,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 7.2, 7.3, 7.4**
   - _Depends: 7.1_
 
-- [ ] 8. Plans: preview, store, monitoring and notifications
+- [x] 8. Plans: preview, store, monitoring and notifications
 - [x] 8.1 Add the plan preview endpoint
   - Build the plan input from the site profile, the Forecast_Agent's next-day energy (default), the load profile and the month-to-date units; accept battery pack cost and Metering_Type overrides; store nothing
   - Return the plan, Baseline_Cost and shifted energy, and add the shifted energy to the impact endpoint
@@ -312,7 +312,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 - [x] 9. Checkpoint - Ensure all deterministic core tests pass
   - Run the full backend unit, golden and property suites for tasks 1–8, ensure all tests pass, and ask the user if questions arise.
 
-- [ ] 10. Web_App pages for the deterministic core
+- [x] 10. Web_App pages for the deterministic core
 - [x] 10.1 (P) Build the Onboard page
   - Add the site picker, the profile editor for PV, battery and Deferrable_Jobs prefilled with Demo_Site defaults, and the confirmation form with client-side validation matching the API rules (bill upload is wired in task 13.1)
   - Done when Vitest shows defaults prefilled, empty fields left empty, invalid fields named with reasons and confirmation blocked
@@ -343,7 +343,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 7.1, 8.1, 8.2, 8.4, 8.5_
   - _Requirements: 1.7, 8.10, 9.7, 10.7_
 
-- [ ] 11. Agents
+- [x] 11. Agents
 - [x] 11.1 (P) Implement the Bedrock model factory and the Number_Guard
   - Create the model factory from settings and a cached availability probe (honouring the LLM-disabled flag) used by the status endpoint
   - Implement number extraction (₹, commas, Indian grouping, percentages, units, ranges), the allowed set from tool results, user message and clock and calendar values, and the check with 0.5% tolerance
