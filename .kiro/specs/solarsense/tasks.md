@@ -50,7 +50,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: SiteRegistry data files_
   - _Requirements: 1.1, 1.2_
 
-- [ ] 2.2 Build the SiteRegistry and site endpoints
+- [x] 2.2 Build the SiteRegistry and site endpoints
   - Implement listing, profile lookup, stored-year loading and custom-site creation that attaches JVVNL profiles to the Jaipur data and AVVNL profiles to the Ajmer data
   - Add endpoints to list sites, get a profile, update a profile and confirm a new profile; calculation endpoints accept only confirmed site ids
   - Done when tests show both Demo_Sites listed, DISCOM-to-data mapping correct, unconfirmed profiles rejected and validation errors returned per field
