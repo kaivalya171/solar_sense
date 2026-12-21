@@ -28,7 +28,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Done when Vitest confirms the header status dot, all eight routes rendering, and the error banner showing Retry on failure and a busy message on 429
   - _Requirements: 14.1, 14.3, 14.5, 14.7_
 
-- [ ] 1.4 (P) Author the container build and AWS infrastructure template
+- [x] 1.4 (P) Author the container build and AWS infrastructure template
   - Write the Lambda container Dockerfile with the Lambda Web Adapter extension in response-stream mode and pass-through of non-HTTP events to the events path
   - Write the SAM template: Lambda with Function URL (response streaming, CORS limited to the CloudFront domain, reserved concurrency 10), DynamoDB table, sessions bucket with 30-day expiry, web bucket behind CloudFront with origin access control, SNS topic with an email subscription parameter, hourly EventBridge Scheduler rule with the events secret as a NoEcho parameter, and least-privilege IAM for Bedrock, the table, buckets and topic
   - Add Makefile targets for dev, test, build, deploy and smoke, and the smoke-test script
@@ -37,7 +37,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: Infrastructure_
   - _Requirements: 10.10, 14.2, 14.6_
 
-- [ ]* 1.5 (P) Write property test for profile validation
+- [x]* 1.5 (P) Write property test for profile validation
   - **Property 8: Profile validation names exactly the invalid fields**
   - **Validates: Requirements 2.4**
   - _Boundary: SiteProfile validation_
@@ -483,3 +483,9 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   ]
 }
 ```
+
+## Implementation Notes
+
+- Local toolchain: uv is installed under `~/Library/Python/3.9/bin` (add it to PATH); uv manages Python 3.12. Docker, the SAM CLI and the AWS CLI are not installed yet, so the container image build (1.4) and deploy (13.3) are unverified until they are.
+- PuLP 4.3 on this machine lists only HiGHS as available (no bundled CBC); the design's CBC fallback is not available locally.
+- The SAM template passes `cfn-lint` (run with `uvx cfn-lint infra/template.yaml`).
