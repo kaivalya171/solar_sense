@@ -10,6 +10,7 @@ import { Reality } from "./pages/Reality";
 import { Tariff } from "./pages/Tariff";
 import { Tomorrow } from "./pages/Tomorrow";
 import { SiteProvider } from "./state/SiteContext";
+import { ThemeProvider } from "./state/ThemeContext";
 
 function Shell() {
   const location = useLocation();
@@ -17,9 +18,9 @@ function Shell() {
   const aiDown = status.state === "ready" ? !status.data.llm_available : status.state === "failed";
   const page = location.pathname.replace(/^\//, "") || "onboard";
   return (
-    <div className="min-h-screen">
+    <div className="ss-shell">
       <Header status={status} />
-      <main className="mx-auto max-w-7xl px-6 py-6 pb-24">
+      <main className="ss-main">
         <Routes>
           <Route path="/" element={<Navigate to="/onboard" replace />} />
           <Route path="/onboard" element={<Onboard aiDown={aiDown} />} />
@@ -39,8 +40,10 @@ function Shell() {
 
 export function App() {
   return (
-    <SiteProvider>
-      <Shell />
-    </SiteProvider>
+    <ThemeProvider>
+      <SiteProvider>
+        <Shell />
+      </SiteProvider>
+    </ThemeProvider>
   );
 }

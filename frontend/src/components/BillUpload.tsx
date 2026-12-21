@@ -24,15 +24,29 @@ export function BillUpload({ disabled, onExtracted }: { disabled: boolean; onExt
   return (
     <Card title="Upload a bill">
       {disabled ? (
-        <p className="text-sm text-amber-900" role="status">Bill reading is unavailable because the AI service is down. Enter the profile by hand below.</p>
+        <p className="text-sm" style={{ color: "var(--ss-warning)" }} role="status">
+          Bill reading is unavailable because the AI service is down. Enter the profile by hand below.
+        </p>
       ) : (
-        <div className="text-sm">
-          <input aria-label="Bill file" type="file" accept={ACCEPT} disabled={state.kind === "reading"}
-            onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }} />
-          <p className="mt-1 text-xs text-slate-500">JVVNL or AVVNL bill, PDF or image, up to 5 MB. The file is read once and not stored. Try the sample bills in data/bills.</p>
-          {state.kind === "reading" && <p className="mt-2 text-slate-600">Reading the bill…</p>}
-          {state.kind === "done" && <p className="mt-2 text-emerald-700">Fields filled in below. Check them, fix anything wrong, then confirm.</p>}
-          {state.kind === "error" && <p className="mt-2 text-red-700" role="alert">{state.message}</p>}
+        <div
+          className="rounded-xl border border-dashed p-4 text-sm sm:p-5"
+          style={{ borderColor: "var(--ss-border-strong)", background: "var(--ss-surface-muted)" }}
+        >
+          <input
+            aria-label="Bill file"
+            type="file"
+            accept={ACCEPT}
+            disabled={state.kind === "reading"}
+            className="block w-full text-xs file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:px-3 file:py-2 file:text-xs file:font-semibold"
+            style={{ color: "var(--ss-text-secondary)" }}
+            onChange={(e) => { const f = e.target.files?.[0]; if (f) void upload(f); }}
+          />
+          <p className="mt-2 text-xs" style={{ color: "var(--ss-text-muted)" }}>
+            JVVNL or AVVNL bill, PDF or image, up to 5 MB. The file is read once and not stored. Try the sample bills in data/bills.
+          </p>
+          {state.kind === "reading" && <p className="mt-2 text-xs" style={{ color: "var(--ss-text-secondary)" }}>Reading the bill…</p>}
+          {state.kind === "done" && <p className="mt-2 text-xs font-medium" style={{ color: "var(--ss-battery)" }}>Fields filled in below. Check them, fix anything wrong, then confirm.</p>}
+          {state.kind === "error" && <p className="mt-2 text-xs font-medium" style={{ color: "var(--ss-danger)" }} role="alert">{state.message}</p>}
         </div>
       )}
     </Card>

@@ -15,10 +15,20 @@ import {
   YAxis,
 } from "recharts";
 import type { Job, MonthlyYield, PlanHourly, WaterfallFactor } from "../../api/types";
-import { DataTable } from "../common";
 import { hour, inr, kwh, MONTHS, num } from "../../lib/format";
+import { DataTable } from "../common";
 
 const H = Array.from({ length: 24 }, (_, h) => h);
+
+const tooltipStyle = {
+  backgroundColor: "var(--ss-chart-tooltip-bg)",
+  borderColor: "var(--ss-border-strong)",
+  borderRadius: "10px",
+  color: "var(--ss-text)",
+  fontSize: "12px",
+};
+
+const axisTick = { fontSize: 11, fill: "var(--ss-text-muted)" };
 
 export function Waterfall({ naive, real, factors }: { naive: number; real: number; factors: WaterfallFactor[] }) {
   let running = naive;
@@ -30,24 +40,32 @@ export function Waterfall({ naive, real, factors }: { naive: number; real: numbe
   data.push({ name: "Real savings", base: 0, value: real, kind: "real" });
   return (
     <div>
-      <div className="h-80" aria-hidden>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ top: 10, right: 10, bottom: 30, left: 20 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="name" interval={0} tick={{ fontSize: 11 }} angle={-15} textAnchor="end" />
-            <YAxis tickFormatter={(v: number) => inr(v)} width={80} />
-            <Tooltip formatter={(v) => inr(Number(v))} />
-            <Bar dataKey="base" stackId="w" fill="transparent" />
-            <Bar dataKey="value" stackId="w">
-              {data.map((d) => (
-                <Cell key={d.name} fill={d.kind === "total" ? "#94a3b8" : d.kind === "real" ? "#059669" : "#f59e0b"} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
+      <div className="ss-table-wrap">
+        <div className="h-80 min-w-[540px]" aria-hidden>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ top: 12, right: 12, bottom: 36, left: 18 }}>
+              <CartesianGrid stroke="var(--ss-chart-grid)" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="name" interval={0} tick={axisTick} angle={-15} textAnchor="end" stroke="var(--ss-border)" />
+              <YAxis tickFormatter={(v: number) => inr(v)} width={82} tick={axisTick} stroke="var(--ss-border)" />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => inr(Number(v))} />
+              <Bar dataKey="base" stackId="w" fill="transparent" />
+              <Bar dataKey="value" stackId="w" radius={[6, 6, 0, 0]}>
+                {data.map((d) => (
+                  <Cell
+                    key={d.name}
+                    fill={d.kind === "total" ? "var(--ss-grid)" : d.kind === "real" ? "var(--ss-battery)" : "var(--ss-solar)"}
+                  />
+                ))}
+              </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-      <DataTable caption="Savings waterfall" headers={["Step", "INR per year"]}
-        rows={[["Calculator promise", inr(naive)], ...factors.map((f) => [f.label, `-${inr(f.amount_inr)}`]), ["Real savings", inr(real)]]} />
+      <DataTable
+        caption="Savings waterfall"
+        headers={["Step", "INR per year"]}
+        rows={[["Calculator promise", inr(naive)], ...factors.map((f) => [f.label, `-${inr(f.amount_inr)}`]), ["Real savings", inr(real)]]}
+      />
     </div>
   );
 }
@@ -56,21 +74,26 @@ export function MonthlyYieldChart({ monthly }: { monthly: MonthlyYield[] }) {
   const data = monthly.map((m) => ({ month: MONTHS[m.month - 1], clean: m.clean_kwh, soiled: m.soiled_kwh }));
   return (
     <div>
-      <div className="h-64" aria-hidden>
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={data} margin={{ left: 10 }}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="month" />
-            <YAxis tickFormatter={(v: number) => num(v, 0)} />
-            <Tooltip formatter={(v) => kwh(Number(v))} />
-            <Legend />
-            <Bar dataKey="clean" name="Clean panels" fill="#fcd34d" />
-            <Bar dataKey="soiled" name="With dust" fill="#b45309" />
-          </BarChart>
-        </ResponsiveContainer>
+      <div className="ss-table-wrap">
+        <div className="h-64 min-w-[480px]" aria-hidden>
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data} margin={{ left: 8, right: 8 }}>
+              <CartesianGrid stroke="var(--ss-chart-grid)" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="month" tick={axisTick} stroke="var(--ss-border)" />
+              <YAxis tickFormatter={(v: number) => num(v, 0)} tick={axisTick} stroke="var(--ss-border)" />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => kwh(Number(v))} />
+              <Legend wrapperStyle={{ fontSize: "12px", color: "var(--ss-text-secondary)" }} />
+              <Bar dataKey="clean" name="Clean panels" fill="var(--ss-load)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="soiled" name="With dust" fill="var(--ss-solar)" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-      <DataTable caption="Monthly solar energy" headers={["Month", "Clean kWh", "With dust kWh"]}
-        rows={data.map((d) => [d.month ?? "", num(d.clean, 0), num(d.soiled, 0)])} />
+      <DataTable
+        caption="Monthly solar energy"
+        headers={["Month", "Clean kWh", "With dust kWh"]}
+        rows={data.map((d) => [d.month ?? "", num(d.clean, 0), num(d.soiled, 0)])}
+      />
     </div>
   );
 }
@@ -79,21 +102,26 @@ export function ForecastCurve({ soiled, clean }: { soiled: number[]; clean: numb
   const data = H.map((h) => ({ hour: hour(h), clean: clean[h] ?? 0, soiled: soiled[h] ?? 0 }));
   return (
     <div>
-      <div className="h-64" aria-hidden>
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="hour" interval={2} />
-            <YAxis />
-            <Tooltip formatter={(v) => kwh(Number(v))} />
-            <Legend />
-            <Line dataKey="clean" name="If clean" stroke="#fbbf24" strokeDasharray="4 3" dot={false} />
-            <Line dataKey="soiled" name="Forecast with dust" stroke="#b45309" strokeWidth={2} dot={false} />
-          </LineChart>
-        </ResponsiveContainer>
+      <div className="ss-table-wrap">
+        <div className="h-64 min-w-[480px]" aria-hidden>
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data} margin={{ left: 4, right: 12, top: 8 }}>
+              <CartesianGrid stroke="var(--ss-chart-grid)" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="hour" interval={2} tick={axisTick} stroke="var(--ss-border)" />
+              <YAxis tick={axisTick} stroke="var(--ss-border)" />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => kwh(Number(v))} />
+              <Legend wrapperStyle={{ fontSize: "12px" }} />
+              <Line dataKey="clean" name="If clean" stroke="var(--ss-grid)" strokeDasharray="4 3" dot={false} strokeWidth={2} />
+              <Line dataKey="soiled" name="Forecast with dust" stroke="var(--ss-solar)" strokeWidth={2.5} dot={false} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-      <DataTable caption="Tomorrow's solar energy by hour" headers={["Hour", "Forecast kWh"]}
-        rows={data.map((d) => [d.hour, num(d.soiled, 2)])} />
+      <DataTable
+        caption="Tomorrow's solar energy by hour"
+        headers={["Hour", "Forecast kWh"]}
+        rows={data.map((d) => [d.hour, num(d.soiled, 2)])}
+      />
     </div>
   );
 }
@@ -110,50 +138,80 @@ export function PlanStack({ hourly, contractDemand }: { hourly: PlanHourly; cont
   }));
   return (
     <div>
-      <div className="h-80" aria-hidden>
-        <ResponsiveContainer width="100%" height="100%">
-          <ComposedChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="hour" interval={1} tick={{ fontSize: 11 }} />
-            <YAxis />
-            <Tooltip formatter={(v) => num(Number(v), 2)} />
-            <Legend />
-            <Area dataKey="base" name="Base load (kWh)" stackId="load" fill="#cbd5e1" stroke="#94a3b8" />
-            <Area dataKey="jobs" name="Shiftable jobs (kWh)" stackId="load" fill="#fdba74" stroke="#f97316" />
-            <Area dataKey="charge" name="Battery charging (kWh)" stackId="load" fill="#a5b4fc" stroke="#6366f1" />
-            <Line dataKey="pv" name="Solar (kWh)" stroke="#eab308" strokeWidth={2} dot={false} />
-            <Line dataKey="grid" name="Grid import (kWh)" stroke="#0f172a" strokeWidth={2} dot={false} />
-            <Line dataKey="kva" name="Apparent power (kVA)" stroke="#dc2626" strokeDasharray="2 2" dot={false} />
-            <ReferenceLine y={contractDemand} stroke="#dc2626" strokeWidth={2}
-              label={{ value: `Contract demand ${num(contractDemand)} kVA`, position: "insideTopRight", fill: "#dc2626", fontSize: 12 }} />
-          </ComposedChart>
-        </ResponsiveContainer>
+      <div className="ss-table-wrap">
+        <div className="h-80 min-w-[540px]" aria-hidden>
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data} margin={{ left: 4, right: 14, top: 10 }}>
+              <CartesianGrid stroke="var(--ss-chart-grid)" strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="hour" interval={1} tick={axisTick} stroke="var(--ss-border)" />
+              <YAxis tick={axisTick} stroke="var(--ss-border)" />
+              <Tooltip contentStyle={tooltipStyle} formatter={(v) => num(Number(v), 2)} />
+              <Legend wrapperStyle={{ fontSize: "12px" }} />
+              <Area dataKey="base" name="Base load (kWh)" stackId="load" fill="var(--ss-grid)" fillOpacity={0.35} stroke="var(--ss-grid)" />
+              <Area dataKey="jobs" name="Shiftable jobs (kWh)" stackId="load" fill="var(--ss-load)" fillOpacity={0.45} stroke="var(--ss-load)" />
+              <Area dataKey="charge" name="Battery charging (kWh)" stackId="load" fill="var(--ss-battery)" fillOpacity={0.4} stroke="var(--ss-battery)" />
+              <Line dataKey="pv" name="Solar (kWh)" stroke="var(--ss-solar)" strokeWidth={2.5} dot={false} />
+              <Line dataKey="grid" name="Grid import (kWh)" stroke="var(--ss-text)" strokeWidth={1.8} dot={false} />
+              <Line dataKey="kva" name="Apparent power (kVA)" stroke="var(--ss-danger)" strokeDasharray="3 3" dot={false} />
+              <ReferenceLine
+                y={contractDemand}
+                stroke="var(--ss-danger)"
+                strokeWidth={2}
+                label={{ value: `Contract demand ${num(contractDemand)} kVA`, position: "insideTopRight", fill: "var(--ss-danger)", fontSize: 12 }}
+              />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
       </div>
-      <DataTable caption={`Plan by hour, contract demand ${num(contractDemand)} kVA`}
+      <DataTable
+        caption={`Plan by hour, contract demand ${num(contractDemand)} kVA`}
         headers={["Hour", "Solar kWh", "Base kWh", "Jobs kWh", "Grid kWh", "kVA"]}
-        rows={data.map((d) => [d.hour, num(d.pv, 2), num(d.base, 2), num(d.jobs, 2), num(d.grid, 2), num(d.kva, 1)])} />
+        rows={data.map((d) => [d.hour, num(d.pv, 2), num(d.base, 2), num(d.jobs, 2), num(d.grid, 2), num(d.kva, 1)])}
+      />
     </div>
   );
 }
 
 export function JobTimeline({ jobs, starts }: { jobs: Job[]; starts: Record<string, number> }) {
   return (
-    <div className="space-y-1" aria-label="Job timeline">
-      <div className="ml-40 grid grid-cols-24 text-[10px] text-slate-400" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))" }}>
+    <div className="space-y-2.5" aria-label="Job timeline">
+      <div className="hidden grid-cols-24 pl-40 text-xs sm:grid" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))", color: "var(--ss-text-muted)" }}>
         {H.map((h) => <span key={h}>{h % 3 === 0 ? h : ""}</span>)}
       </div>
       {jobs.map((j) => {
         const s = starts[j.job_id] ?? j.usual_start;
         return (
-          <div key={j.job_id} className="flex items-center gap-2 text-xs">
-            <span className="w-38 shrink-0 truncate text-slate-700" style={{ width: "9.5rem" }}>{j.name}</span>
-            <div className="relative h-5 flex-1 rounded bg-slate-100">
-              <div className="absolute h-5 rounded bg-slate-200" title="Allowed window"
-                style={{ left: `${(j.window_start / 24) * 100}%`, width: `${((j.window_end - j.window_start) / 24) * 100}%` }} />
-              <div className="absolute h-5 rounded bg-orange-500" data-testid={`job-${j.job_id}`}
-                style={{ left: `${(s / 24) * 100}%`, width: `${(j.duration_h / 24) * 100}%` }} />
+          <div key={j.job_id} className="flex flex-col gap-1.5 text-xs sm:flex-row sm:items-center sm:gap-3">
+            <span className="truncate font-medium sm:w-36 sm:shrink-0" style={{ color: "var(--ss-text-secondary)" }}>
+              {j.name}
+            </span>
+            <div className="relative h-6 flex-1 overflow-hidden rounded-lg border" style={{ background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)" }}>
+              {/* Solar window shade */}
+              <div className="absolute inset-y-0" style={{ left: `${(9 / 24) * 100}%`, width: `${(8 / 24) * 100}%`, background: "var(--ss-battery-soft)" }} />
+              {/* Allowed window */}
+              <div
+                className="absolute inset-y-1 rounded"
+                title="Allowed window"
+                style={{
+                  left: `${(j.window_start / 24) * 100}%`,
+                  width: `${((j.window_end - j.window_start) / 24) * 100}%`,
+                  background: "var(--ss-grid-soft)",
+                }}
+              />
+              {/* Planned run */}
+              <div
+                className="absolute inset-y-1 rounded-md shadow-sm"
+                data-testid={`job-${j.job_id}`}
+                style={{
+                  left: `${(s / 24) * 100}%`,
+                  width: `${(j.duration_h / 24) * 100}%`,
+                  background: "var(--ss-solar)",
+                }}
+              />
             </div>
-            <span className="w-24 shrink-0 text-right tabular-nums">{hour(s)}–{hour(s + j.duration_h)}</span>
+            <span className="ss-tabular sm:w-28 sm:shrink-0 sm:text-right" style={{ color: "var(--ss-text)" }}>
+              {hour(s)}–{hour(s + j.duration_h)}
+            </span>
           </div>
         );
       })}

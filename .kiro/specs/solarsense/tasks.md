@@ -438,7 +438,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 10.1, 10.2, 11.4, 11.5, 12.5_
   - _Requirements: 2.1, 2.2, 2.6, 3.5, 14.4_
 
-- [ ] 13.2 Write the end-to-end test suite
+- [x] 13.2 Write the end-to-end test suite
   - Cover the full flow with Playwright: Onboard, Tariff, Reality, Tomorrow, Plan, Create plan, Approve, Inject_Cloud, replan alert, approve the replan, then Advisor questions (scheduling, why is my bill high, battery what-if, cleaning tip with source, approve a plan from chat)
   - Add a run with the model disabled checking deterministic pages, a check that a site loads within 3 seconds and that all eight pages are reachable
   - Done when the suite passes against the local stack

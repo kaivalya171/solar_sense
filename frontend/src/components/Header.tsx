@@ -2,6 +2,8 @@ import { NavLink } from "react-router-dom";
 import { api } from "../api/client";
 import type { Status } from "../api/types";
 import { useApi, type Loadable } from "../api/useApi";
+import { useSite } from "../state/SiteContext";
+import { useTheme } from "../state/ThemeContext";
 
 export const PAGES = [
   { path: "/onboard", label: "Onboard" },
@@ -18,39 +20,85 @@ export function useServiceStatus() {
   return useApi(() => api.get<Status>("/status"), []);
 }
 
+function SunMark() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+    </svg>
+  );
+}
+
 export function Header({ status }: { status: Loadable<Status> }) {
-  let dot = "bg-slate-300";
+  const { siteId } = useSite();
+  const { theme, toggleTheme } = useTheme();
+
+  let dotColor = "var(--ss-text-muted)";
   let text = "Checking service…";
   if (status.state === "ready") {
-    dot = status.data.llm_available ? "bg-emerald-500" : "bg-amber-400";
+    dotColor = status.data.llm_available ? "var(--ss-battery)" : "var(--ss-warning)";
     text = status.data.llm_available ? "API connected" : "API connected · AI unavailable";
   } else if (status.state === "failed") {
-    dot = "bg-red-500";
+    dotColor = "var(--ss-danger)";
     text = "Service unreachable";
   }
 
   return (
-    <header className="border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-6 px-6 py-3">
-        <NavLink to="/" className="text-lg font-bold text-amber-600">
-          ☀ SolarSense
+    <header className="ss-sidebar">
+      <div className="ss-brand-row">
+        <NavLink to="/" className="ss-brand">
+          <span className="ss-brand-mark"><SunMark /></span>
+          <span>SolarSense</span>
         </NavLink>
-        <nav aria-label="Main" className="flex flex-wrap gap-1">
-          {PAGES.map((p) => (
-            <NavLink
-              key={p.path}
-              to={p.path}
-              className={({ isActive }) =>
-                `rounded px-3 py-1.5 text-sm font-medium ${isActive ? "bg-amber-100 text-amber-900" : "text-slate-600 hover:bg-slate-100"}`
-              }
-            >
-              {p.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="ml-auto flex items-center gap-2 text-sm text-slate-600" data-testid="service-status">
-          <span className={`inline-block h-2.5 w-2.5 rounded-full ${dot}`} aria-hidden />
-          {text}
+
+        <div className="ss-mobile-controls flex items-center gap-2">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="ss-theme-btn"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          >
+            {theme === "dark" ? "Light" : "Dark"}
+          </button>
+          <div className="ss-status-chip" data-testid="service-status">
+            <span className="inline-block h-2 w-2 rounded-full" style={{ background: dotColor }} aria-hidden />
+            <span className="ss-status-label">{text}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="ss-site-pill">
+        <span style={{ color: "var(--ss-text-muted)" }}>Active site</span>
+        <span className="truncate font-semibold" style={{ color: "var(--ss-text)" }}>
+          {siteId.replaceAll("_", " ")}
+        </span>
+      </div>
+
+      <nav aria-label="Main" className="ss-nav">
+        {PAGES.map((p) => (
+          <NavLink
+            key={p.path}
+            to={p.path}
+            className={({ isActive }) => `ss-nav-link ${isActive ? "ss-nav-link-active" : ""}`}
+          >
+            {p.label}
+          </NavLink>
+        ))}
+      </nav>
+
+      <div className="ss-sidebar-footer">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="ss-theme-btn w-full justify-between px-3 py-2"
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+        >
+          <span>Theme</span>
+          <span style={{ color: "var(--ss-solar)" }}>{theme === "dark" ? "Obsidian" : "Sandstone"}</span>
+        </button>
+        <div className="ss-status-chip w-full justify-start px-3 py-2">
+          <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: dotColor }} aria-hidden />
+          <span className="truncate">{text}</span>
         </div>
       </div>
     </header>

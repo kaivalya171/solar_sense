@@ -13,8 +13,12 @@ export const SUGGESTIONS: Record<string, string[]> = {
   plan: ["Should I run the borewell pump at 1 pm or 7 pm?", "What if I add a 5 kWh battery?"],
   impact: ["How much CO₂ do I save by shifting the water heater?", "How can I use more of my own solar?"],
   assumptions: ["Which inputs are still assumptions?", "How is the cleaning cost used?"],
-  advisor: ["Should I run the borewell pump at 1 pm or 7 pm?", "Why is my bill high in May?",
-    "What if I add a 5 kWh battery?", "How should I clean my panels safely?"],
+  advisor: [
+    "Should I run the borewell pump at 1 pm or 7 pm?",
+    "Why is my bill high in May?",
+    "What if I add a 5 kWh battery?",
+    "How should I clean my panels safely?",
+  ],
 };
 
 interface Message {
@@ -49,19 +53,27 @@ function PlanCard({ card }: { card: PlanCardData }) {
     setState(r.ok ? (action === "approve" ? "Approved" : "Rejected") : "error");
   };
   return (
-    <div className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm" data-testid="plan-card">
-      <div className="font-semibold">Proposed plan</div>
-      <div className="text-xs text-slate-700">
+    <div
+      className="rounded-xl border p-3 text-sm"
+      style={{ background: "var(--ss-solar-soft)", borderColor: "var(--ss-solar-border)" }}
+      data-testid="plan-card"
+    >
+      <div className="font-semibold" style={{ color: "var(--ss-text)" }}>Proposed plan</div>
+      <div className="mt-0.5 text-xs" style={{ color: "var(--ss-text-secondary)" }}>
         {Object.entries(card.job_starts).map(([j, s]) => `${j.replaceAll("_", " ")} ${hour(s)}`).join(" · ")}
       </div>
-      <div className="text-xs text-slate-700">{inr(card.plan_cost_inr)} vs {inr(card.baseline_cost_inr)} usual</div>
+      <div className="ss-tabular text-xs" style={{ color: "var(--ss-text-secondary)" }}>
+        {inr(card.plan_cost_inr)} vs {inr(card.baseline_cost_inr)} usual
+      </div>
       {state === "Proposed" ? (
         <div className="mt-2 flex gap-2">
-          <button type="button" className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white" onClick={() => decide("approve")}>Approve</button>
-          <button type="button" className="rounded bg-slate-200 px-3 py-1 text-xs font-semibold" onClick={() => decide("reject")}>Reject</button>
+          <button type="button" className="ss-btn-success" onClick={() => decide("approve")}>Approve</button>
+          <button type="button" className="ss-btn-ghost" onClick={() => decide("reject")}>Reject</button>
         </div>
       ) : (
-        <div className="mt-2 text-xs font-semibold" role="status">{state === "error" ? "Could not update the plan." : `Plan ${state.toLowerCase()}.`}</div>
+        <div className="mt-2 text-xs font-semibold" style={{ color: state === "Approved" ? "var(--ss-battery)" : "var(--ss-text-muted)" }} role="status">
+          {state === "error" ? "Could not update the plan." : `Plan ${state.toLowerCase()}.`}
+        </div>
       )}
     </div>
   );
@@ -70,9 +82,13 @@ function PlanCard({ card }: { card: PlanCardData }) {
 function WhatIfCard({ card }: { card: WhatIfCardData }) {
   const sign = (v: number) => (v > 0 ? "+" : "");
   return (
-    <div className="rounded-md border border-sky-200 bg-sky-50 p-3 text-sm" data-testid="what-if-card">
-      <div className="font-semibold">What if: {card.description}</div>
-      <ul className="text-xs text-slate-700">
+    <div
+      className="rounded-xl border p-3 text-sm"
+      style={{ background: "var(--ss-load-soft)", borderColor: "var(--ss-load-border)" }}
+      data-testid="what-if-card"
+    >
+      <div className="font-semibold" style={{ color: "var(--ss-text)" }}>What if: {card.description}</div>
+      <ul className="mt-1 space-y-0.5 text-xs" style={{ color: "var(--ss-text-secondary)" }}>
         <li>Annual cost: {sign(card.delta_annual_cost_inr)}{inr(card.delta_annual_cost_inr)}</li>
         <li>Annual grid import: {sign(card.delta_annual_import_kwh)}{kwh(card.delta_annual_import_kwh)}</li>
         <li>Peak demand: {sign(card.delta_peak_kva)}{num(card.delta_peak_kva, 2)} kVA</li>
@@ -91,7 +107,7 @@ function Card({ card }: { card: ChatCard }) {
       return <CitationChip citation={card.citation} />;
     case "guide":
       return (
-        <a className="block text-xs text-sky-700 underline" href={card.source_url} target="_blank" rel="noreferrer">
+        <a className="block text-xs underline" style={{ color: "var(--ss-load)" }} href={card.source_url} target="_blank" rel="noreferrer">
           Guide: {card.title}
         </a>
       );
@@ -104,7 +120,9 @@ function Text({ text }: { text: string }) {
     <>
       {text.split(/\n\n+/).map((para, i) => {
         const note = /^_(.*)_$/s.exec(para.trim());
-        return note ? <p key={i} className="mt-2 text-xs italic text-slate-500">{note[1]}</p> : <p key={i} className="whitespace-pre-line">{para}</p>;
+        return note
+          ? <p key={i} className="mt-2 text-xs italic" style={{ color: "var(--ss-text-muted)" }}>{note[1]}</p>
+          : <p key={i} className="whitespace-pre-line">{para}</p>;
       })}
     </>
   );
@@ -145,32 +163,60 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
   }
 
   if (disabled) {
-    return <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900" role="status">The Solar Advisor is unavailable because the AI service is down. All calculated pages still work.</p>;
+    return (
+      <p
+        className="rounded-xl border p-3.5 text-sm"
+        style={{ background: "var(--ss-warning-soft)", borderColor: "var(--ss-warning-border)", color: "var(--ss-warning)" }}
+        role="status"
+      >
+        The Solar Advisor is unavailable because the AI service is down. All calculated pages still work.
+      </p>
+    );
   }
 
   return (
-    <div className={`flex flex-col ${compact ? "h-full" : "h-[70vh]"}`}>
+    <div className={`flex flex-col ${compact ? "h-full min-h-0" : "h-[68vh] min-h-[360px]"}`}>
       <div className="flex-1 space-y-3 overflow-y-auto pr-1" aria-live="polite" aria-label="Conversation">
         {messages.length === 0 && (
-          <div className="space-y-2">
-            <p className="text-sm text-slate-600">Ask about scheduling, your bill, planning or using solar well.</p>
+          <div className="space-y-2.5">
+            <p className="text-sm" style={{ color: "var(--ss-text-muted)" }}>
+              Ask about scheduling, your bill, planning or using solar well.
+            </p>
             <div className="flex flex-wrap gap-2" aria-label="Suggested questions">
               {(SUGGESTIONS[page] ?? SUGGESTIONS.advisor!).map((q) => (
-                <button key={q} type="button" onClick={() => send(q)} className="rounded-full border border-amber-300 bg-white px-3 py-1 text-xs hover:bg-amber-50">{q}</button>
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() => send(q)}
+                  className="rounded-full border px-3 py-1.5 text-left text-xs transition hover:opacity-90"
+                  style={{ borderColor: "var(--ss-solar-border)", background: "var(--ss-solar-soft)", color: "var(--ss-text)" }}
+                >
+                  {q}
+                </button>
               ))}
             </div>
           </div>
         )}
         {messages.map((m) => (
-          <div key={m.id} className={m.role === "user" ? "ml-8 rounded-lg bg-amber-100 px-3 py-2 text-sm" : "mr-4 space-y-2 rounded-lg bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-slate-200"}
-            data-testid={m.role === "assistant" ? "assistant-message" : "user-message"}>
-            {m.role === "assistant" && !m.text && !m.error && busy ? <span className="text-slate-400">Thinking…</span> : <Text text={m.text} />}
-            {m.error && <p className="text-xs text-red-700" role="alert">{m.error}</p>}
+          <div
+            key={m.id}
+            className={m.role === "user"
+              ? "ml-6 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm font-medium sm:ml-10"
+              : "mr-4 space-y-2 rounded-2xl rounded-tl-sm border px-3.5 py-2.5 text-sm sm:mr-6"}
+            style={m.role === "user"
+              ? { background: "var(--ss-solar)", color: "var(--ss-solar-ink)" }
+              : { background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)", color: "var(--ss-text)" }}
+            data-testid={m.role === "assistant" ? "assistant-message" : "user-message"}
+          >
+            {m.role === "assistant" && !m.text && !m.error && busy
+              ? <span style={{ color: "var(--ss-text-muted)" }}>Thinking…</span>
+              : <Text text={m.text} />}
+            {m.error && <p className="text-xs" style={{ color: "var(--ss-danger)" }} role="alert">{m.error}</p>}
             {m.cards.map((c, i) => <Card key={i} card={c} />)}
             {m.role === "assistant" && m.messageId && (
-              <div className="flex gap-1 text-xs text-slate-500">
-                <button type="button" aria-label="Helpful" aria-pressed={m.rating === "up"} onClick={() => rate(m, "up")} className={m.rating === "up" ? "text-emerald-700" : ""}>👍</button>
-                <button type="button" aria-label="Not helpful" aria-pressed={m.rating === "down"} onClick={() => rate(m, "down")} className={m.rating === "down" ? "text-red-700" : ""}>👎</button>
+              <div className="flex gap-2 text-xs" style={{ color: "var(--ss-text-muted)" }}>
+                <button type="button" aria-label="Helpful" aria-pressed={m.rating === "up"} onClick={() => rate(m, "up")} style={m.rating === "up" ? { color: "var(--ss-battery)" } : undefined}>👍</button>
+                <button type="button" aria-label="Not helpful" aria-pressed={m.rating === "down"} onClick={() => rate(m, "down")} style={m.rating === "down" ? { color: "var(--ss-danger)" } : undefined}>👎</button>
               </div>
             )}
           </div>
@@ -178,9 +224,17 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
         <div ref={end} />
       </div>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>
-        <input aria-label="Ask the Solar Advisor" value={input} onChange={(e) => setInput(e.target.value)} maxLength={2000}
-          placeholder="Ask about scheduling, bills or planning…" className="flex-1 rounded border border-slate-300 px-3 py-2 text-sm" />
-        <button type="submit" disabled={busy} className="rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Send</button>
+        <input
+          aria-label="Ask the Solar Advisor"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          maxLength={2000}
+          placeholder="Ask about scheduling, bills or planning…"
+          className="ss-input flex-1"
+        />
+        <button type="submit" disabled={busy} className="ss-btn-primary shrink-0">
+          Send
+        </button>
       </form>
     </div>
   );

@@ -38,7 +38,9 @@ export function ProfileForm({ initial, onConfirm, submitLabel = "Confirm profile
   const [d, setD] = useState<Draft>(initial);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saved, setSaved] = useState(false);
-  useEffect(() => setD(initial), [initial]);
+  useEffect(() => {
+    setD(initial);
+  }, [initial]);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setSaved(false);

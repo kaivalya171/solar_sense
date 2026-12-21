@@ -1,26 +1,44 @@
 import type { Alert } from "../api/types";
 
-const STYLE: Record<Alert["kind"], string> = {
-  penalty_warning: "border-red-300 bg-red-50 text-red-900",
-  replan: "border-amber-300 bg-amber-50 text-amber-900",
-  plan_approved: "border-emerald-300 bg-emerald-50 text-emerald-900",
-};
 const LABEL: Record<Alert["kind"], string> = {
   penalty_warning: "Penalty warning",
   replan: "Replan proposed",
   plan_approved: "Plan approved",
 };
 
+const TONE: Record<Alert["kind"], { bg: string; border: string; fg: string }> = {
+  penalty_warning: { bg: "var(--ss-danger-soft)", border: "var(--ss-danger-border)", fg: "var(--ss-danger)" },
+  replan: { bg: "var(--ss-warning-soft)", border: "var(--ss-warning-border)", fg: "var(--ss-warning)" },
+  plan_approved: { bg: "var(--ss-battery-soft)", border: "var(--ss-battery-border)", fg: "var(--ss-battery)" },
+};
+
 export function AlertsPanel({ alerts }: { alerts: Alert[] }) {
-  if (!alerts.length) return <p className="text-sm text-slate-500">No alerts yet.</p>;
+  if (!alerts.length) {
+    return (
+      <p className="text-sm" style={{ color: "var(--ss-text-muted)" }}>
+        No alerts yet.
+      </p>
+    );
+  }
   return (
-    <ul className="space-y-2" aria-label="Alerts">
-      {alerts.map((a) => (
-        <li key={a.alert_id} className={`rounded-md border px-3 py-2 text-sm ${STYLE[a.kind]}`}>
-          <div className="text-xs font-semibold uppercase tracking-wide">{LABEL[a.kind]}</div>
-          <div className="whitespace-pre-line">{a.message}</div>
-        </li>
-      ))}
+    <ul className="space-y-2.5" aria-label="Alerts">
+      {alerts.map((a) => {
+        const tone = TONE[a.kind];
+        return (
+          <li
+            key={a.alert_id}
+            className="rounded-xl border px-3.5 py-2.5 text-sm"
+            style={{ background: tone.bg, borderColor: tone.border, color: "var(--ss-text)" }}
+          >
+            <div className="mb-0.5 text-xs font-semibold uppercase tracking-wide" style={{ color: tone.fg }}>
+              {LABEL[a.kind]}
+            </div>
+            <div className="whitespace-pre-line text-xs leading-relaxed" style={{ color: "var(--ss-text-secondary)" }}>
+              {a.message}
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }
