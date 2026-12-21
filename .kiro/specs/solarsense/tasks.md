@@ -96,37 +96,37 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Done when the endpoint returns itemised bills matching the golden cases and rate functions match hand-checked values at slab and window boundaries
   - _Requirements: 4.1_
 
-- [ ] 3.4 (P) Write property test for telescopic slabs
+- [x] 3.4 (P) Write property test for telescopic slabs
   - **Property 1: Telescopic slab charge is correct and monotonic**
   - **Validates: Requirements 4.3, 4.7**
   - _Boundary: BillingEngine tests_
   - _Depends: 3.2_
 
-- [ ]* 3.5 (P) Write property test for bill integrity
+- [x]* 3.5 (P) Write property test for bill integrity
   - **Property 2: Bill integrity**
   - **Validates: Requirements 4.2, 4.8, 4.9**
   - _Boundary: BillingEngine tests_
   - _Depends: 3.2_
 
-- [ ]* 3.6 (P) Write property test for ToD adjustment
+- [x]* 3.6 (P) Write property test for ToD adjustment
   - **Property 3: ToD adjustment counts only in-window units**
   - **Validates: Requirements 4.4**
   - _Boundary: BillingEngine tests_
   - _Depends: 3.2_
 
-- [ ]* 3.7 (P) Write property test for excess-demand penalty
+- [x]* 3.7 (P) Write property test for excess-demand penalty
   - **Property 4: Excess-demand penalty appears exactly when demand exceeds tolerance**
   - **Validates: Requirements 4.5**
   - _Boundary: BillingEngine tests_
   - _Depends: 3.2_
 
-- [ ]* 3.8 (P) Write property test for export credit
+- [x]* 3.8 (P) Write property test for export credit
   - **Property 5: Export credit follows Metering_Type and never exceeds the cap**
   - **Validates: Requirements 4.6**
   - _Boundary: BillingEngine tests_
   - _Depends: 3.2_
 
-- [ ]* 3.9 (P) Write property test for rule selection
+- [x]* 3.9 (P) Write property test for rule selection
   - **Property 7: Rule selection is sound and complete**
   - **Validates: Requirements 3.1**
   - _Boundary: RuleSelector tests_
