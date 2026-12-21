@@ -13,9 +13,10 @@ os.environ.setdefault("LLM_DISABLED", "false")
 @pytest.fixture
 def app():
     from app.core.data.profile_store import MemoryProfileStore
+    from app.core.plans.store_sqlite import SqlitePlanStore
     from app.main import create_app
 
-    return create_app(profile_store=MemoryProfileStore())
+    return create_app(profile_store=MemoryProfileStore(), plan_store=SqlitePlanStore())
 
 
 @pytest.fixture

@@ -276,7 +276,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 6.2, 7.1_
   - _Requirements: 7.5, 8.6, 8.9, 13.3_
 
-- [ ] 8.2 (P) Implement the plan store and lifecycle endpoints
+- [x] 8.2 (P) Implement the plan store and lifecycle endpoints
   - Implement the store interface with SQLite and DynamoDB adapters: create Proposed plans, approve (supersede the previous Approved plan in one transaction), reject, list plans, alerts, forecast overrides, the active-site index and feedback records
   - Add endpoints to create, list, approve and reject plans; invalid transitions return 409
   - Done when adapter tests pass against SQLite and a local DynamoDB stub, and approving twice for the same site and date leaves exactly one Approved plan

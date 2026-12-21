@@ -29,6 +29,7 @@ dev = [
   "ruff>=0.5",
   "reportlab>=4.2",
   "pypdf>=4.2",
+  "moto[dynamodb,s3,sns]>=5",
 ]
 
 [tool.uv]

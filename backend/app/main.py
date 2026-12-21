@@ -17,6 +17,9 @@ from app.config import Settings, get_settings
 from app.core.data.profile_store import DynamoProfileStore, ProfileStore, SqliteProfileStore
 from app.core.data.sites import SiteRegistry
 from app.core.data.weather_client import WeatherClient
+from app.core.plans.store import PlanStore
+from app.core.plans.store_dynamo import DynamoPlanStore
+from app.core.plans.store_sqlite import SqlitePlanStore
 from app.errors import install_error_handlers
 from app.services import Services
 
@@ -27,7 +30,13 @@ def _default_profile_store(settings: Settings) -> ProfileStore:
     return SqliteProfileStore(settings.sqlite_path)
 
 
-def create_app(*, profile_store: ProfileStore | None = None) -> FastAPI:
+def _default_plan_store(settings: Settings) -> PlanStore:
+    if settings.table_name:
+        return DynamoPlanStore(settings.table_name, settings.aws_region)
+    return SqlitePlanStore(str(settings.sqlite_path))
+
+
+def create_app(*, profile_store: ProfileStore | None = None, plan_store: PlanStore | None = None) -> FastAPI:
     get_settings.cache_clear()
     settings = get_settings()
     app = FastAPI(title="SolarSense API", version="0.1.0")
@@ -43,6 +52,8 @@ def create_app(*, profile_store: ProfileStore | None = None) -> FastAPI:
     app.state.weather = WeatherClient(settings.live_data)
     app.state.services = Services(settings, app.state.registry, app.state.weather)
     app.state.shifted_energy = lambda _reg, site_id: app.state.services.shifted_energy(site_id)
+    app.state.plan_store = plan_store or _default_plan_store(settings)
+    app.state.on_approved = lambda plan: None  # replaced by the Notifier (task 8.4)
     for router in _routers():
         app.include_router(router)
     return app
