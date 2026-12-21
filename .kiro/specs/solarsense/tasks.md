@@ -379,7 +379,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 3.1, 11.1_
   - _Requirements: 3.4, 3.5_
 
-- [ ] 11.6 Implement the Forecast, Planner and Action agent tools
+- [x] 11.6 Implement the Forecast, Planner and Action agent tools
   - Wrap the forecast and cleaning advice, plan preview and baseline, and plan proposal and alert listing as Strands tools and specialist agents with no console output
   - The Action agent can create Proposed plans but has no approve tool
   - Done when tests show each tool returns the engine result unchanged and an Action agent proposal appears as a Proposed plan while the Approved plan is unchanged
