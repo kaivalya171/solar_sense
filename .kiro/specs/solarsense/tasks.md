@@ -364,7 +364,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 1.1_
   - _Requirements: 2.8_
 
-- [ ] 11.4 Implement the Bill_Agent and the bill extraction endpoint
+- [x] 11.4 Implement the Bill_Agent and the bill extraction endpoint
   - Check type by magic bytes and size before any model call, send the bill as a document or image block with structured output, reject unknown DISCOMs, and keep the file in memory only
   - Add the extraction endpoint returning extracted fields with unread fields empty, or 415, 413 or 422 with the reason
   - Done when unit tests with a mocked model cover each rejection, a filesystem and storage stub shows no writes, and the marked integration test extracts every field correctly from all four sample bills

@@ -1,6 +1,4 @@
-from fastapi import APIRouter
-
-from app.agents.model import llm_available
+from fastapi import APIRouter, Request
 
 router = APIRouter(tags=["health"])
 
@@ -11,5 +9,5 @@ def health() -> dict:
 
 
 @router.get("/status")
-def status() -> dict:
-    return {"api": True, "llm_available": llm_available()}
+def status(request: Request) -> dict:
+    return {"api": True, "llm_available": request.app.state.llm_available()}
