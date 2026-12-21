@@ -309,7 +309,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 10.5, 10.6**
   - _Depends: 8.5_
 
-- [ ] 9. Checkpoint - Ensure all deterministic core tests pass
+- [x] 9. Checkpoint - Ensure all deterministic core tests pass
   - Run the full backend unit, golden and property suites for tasks 1–8, ensure all tests pass, and ask the user if questions arise.
 
 - [ ] 10. Web_App pages for the deterministic core
