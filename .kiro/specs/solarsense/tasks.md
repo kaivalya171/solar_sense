@@ -304,7 +304,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 6.2, 7.1, 8.2, 8.4_
   - _Requirements: 10.5, 10.6, 10.9, 10.10_
 
-- [ ]* 8.6 Write property test for replan and warning triggers
+- [x]* 8.6 Write property test for replan and warning triggers
   - **Property 23: Replan and warning triggers match thresholds**
   - **Validates: Requirements 10.5, 10.6**
   - _Depends: 8.5_
