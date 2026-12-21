@@ -1,0 +1,71 @@
+{
+ "site_id": "ajmer_school",
+ "monthly": [
+  {
+   "month": 1,
+   "clean_kwh": 4113.706113488167,
+   "soiled_kwh": 4049.0503783801687
+  },
+  {
+   "month": 2,
+   "clean_kwh": 4083.1035810677017,
+   "soiled_kwh": 4036.6579377086446
+  },
+  {
+   "month": 3,
+   "clean_kwh": 4617.542314460477,
+   "soiled_kwh": 4516.238675049678
+  },
+  {
+   "month": 4,
+   "clean_kwh": 4213.341811366683,
+   "soiled_kwh": 4122.520239402851
+  },
+  {
+   "month": 5,
+   "clean_kwh": 4042.0378707928385,
+   "soiled_kwh": 3864.3269617795045
+  },
+  {
+   "month": 6,
+   "clean_kwh": 3468.969168576162,
+   "soiled_kwh": 3275.146545568494
+  },
+  {
+   "month": 7,
+   "clean_kwh": 3508.16533728838,
+   "soiled_kwh": 3494.7764784978554
+  },
+  {
+   "month": 8,
+   "clean_kwh": 2995.2566623841367,
+   "soiled_kwh": 2992.689274570565
+  },
+  {
+   "month": 9,
+   "clean_kwh": 3543.920798179684,
+   "soiled_kwh": 3522.3630510367
+  },
+  {
+   "month": 10,
+   "clean_kwh": 4140.1903214550675,
+   "soiled_kwh": 4049.8258564766666
+  },
+  {
+   "month": 11,
+   "clean_kwh": 3944.383957152497,
+   "soiled_kwh": 3795.2617598590405
+  },
+  {
+   "month": 12,
+   "clean_kwh": 3916.524973077731,
+   "soiled_kwh": 3764.434292754773
+  }
+ ],
+ "annual_clean_kwh": 46587.14290928953,
+ "annual_soiled_kwh": 45483.29145108494,
+ "attribution": [
+  "Weather: Open-Meteo Historical Weather API (ERA5), CC BY 4.0",
+  "Air quality: Open-Meteo Air Quality API (CAMS global atmospheric composition forecasts), CC BY 4.0"
+ ]
+}

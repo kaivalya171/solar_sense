@@ -1,0 +1,119 @@
+{
+ "site_id": "ajmer_school",
+ "naive_estimate_inr": 546024.4242219204,
+ "real_savings_inr": 440323.5102074685,
+ "levels": {
+  "N0": 546024.4242219204,
+  "N1": 516239.8352752742,
+  "N2": 504007.8747092125,
+  "N3": 458872.5267791462,
+  "N4": 440488.83750653453,
+  "N5": 440323.5102074685
+ },
+ "factors": [
+  {
+   "key": "losses",
+   "label": "Heat and system losses",
+   "amount_inr": 29784.588946646254,
+   "explanation": "Hot cells, wiring and inverter losses: the panels make 46,587 kWh a year, not the 49,275 kWh a simple calculator assumes."
+  },
+  {
+   "key": "soiling",
+   "label": "Dust soiling",
+   "amount_inr": 12231.960566061665,
+   "explanation": "Desert dust between rains cuts output to 45,483 kWh a year."
+  },
+  {
+   "key": "slab",
+   "label": "Slab position",
+   "amount_inr": 45135.34793006629,
+   "explanation": "Telescopic slabs: solar removes the costliest units first, but each unit is not worth the average rate of \u20b911.08."
+  },
+  {
+   "key": "tod",
+   "label": "Time-of-Day pricing",
+   "amount_inr": 18383.689272611693,
+   "explanation": "Solar offsets cheaper solar-hour units; the expensive evening peak units remain."
+  },
+  {
+   "key": "export",
+   "label": "Export rules",
+   "amount_inr": 165.32729906600434,
+   "explanation": "Only 53% of solar is used on site; exported units earn the lower export rate or are capped."
+  }
+ ],
+ "monthly": [
+  {
+   "month": 1,
+   "bill_without_solar_inr": 47516.111667861216,
+   "bill_with_solar_inr": 7355.121967460441
+  },
+  {
+   "month": 2,
+   "bill_without_solar_inr": 45498.49933077256,
+   "bill_with_solar_inr": 5772.394075594856
+  },
+  {
+   "month": 3,
+   "bill_without_solar_inr": 51376.086245047074,
+   "bill_with_solar_inr": 6681.801626302426
+  },
+  {
+   "month": 4,
+   "bill_without_solar_inr": 60801.47172768742,
+   "bill_with_solar_inr": 21521.7895855287
+  },
+  {
+   "month": 5,
+   "bill_without_solar_inr": 68701.76957850896,
+   "bill_with_solar_inr": 32742.571643146195
+  },
+  {
+   "month": 6,
+   "bill_without_solar_inr": 57051.69467775468,
+   "bill_with_solar_inr": 26208.83679818066
+  },
+  {
+   "month": 7,
+   "bill_without_solar_inr": 52279.300018128415,
+   "bill_with_solar_inr": 18584.276912235484
+  },
+  {
+   "month": 8,
+   "bill_without_solar_inr": 54211.50231145769,
+   "bill_with_solar_inr": 25933.301995376656
+  },
+  {
+   "month": 9,
+   "bill_without_solar_inr": 56065.98775190143,
+   "bill_with_solar_inr": 22553.744457832683
+  },
+  {
+   "month": 10,
+   "bill_without_solar_inr": 53231.89677310685,
+   "bill_with_solar_inr": 13688.378389000836
+  },
+  {
+   "month": 11,
+   "bill_without_solar_inr": 48436.19521914227,
+   "bill_with_solar_inr": 11032.827349280595
+  },
+  {
+   "month": 12,
+   "bill_without_solar_inr": 47537.07688272849,
+   "bill_with_solar_inr": 10309.037176688958
+  }
+ ],
+ "average_rate_inr_per_kwh": 11.081165382484432,
+ "assumption_keys": [
+  "naive_specific_yield_kwh_per_kwp",
+  "average_rate_method",
+  "cleaning_rain_threshold_mm",
+  "pm_deposition_velocity",
+  "default_power_factor_base"
+ ],
+ "attribution": [
+  "Weather: Open-Meteo Historical Weather API (ERA5), CC BY 4.0",
+  "Air quality: Open-Meteo Air Quality API (CAMS global atmospheric composition forecasts), CC BY 4.0"
+ ]
+}

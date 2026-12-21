@@ -1,0 +1,18 @@
+[
+ {
+  "site_id": "ajmer_school",
+  "name": "Ajmer school and hostel",
+  "discom": "AVVNL",
+  "category": "NDS",
+  "city": "Ajmer",
+  "is_demo": true
+ },
+ {
+  "site_id": "jaipur_home",
+  "name": "Jaipur home",
+  "discom": "JVVNL",
+  "category": "DS",
+  "city": "Jaipur",
+  "is_demo": true
+ }
+]

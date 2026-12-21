@@ -1,0 +1,52 @@
+import { api } from "../api/client";
+import type { ForecastResult } from "../api/types";
+import { useApi } from "../api/useApi";
+import { ForecastCurve } from "../components/charts/Charts";
+import { AssumptionLabel, Attribution, Card, Loaded, PageHeader, Stat } from "../components/common";
+import { inr, kwh, pct } from "../lib/format";
+import { useSite } from "../state/SiteContext";
+
+export function Tomorrow() {
+  const { siteId } = useSite();
+  const [fc, retry] = useApi(() => api.get<ForecastResult>(`/forecast?site_id=${siteId}`), [siteId]);
+  return (
+    <div className="space-y-5">
+      <PageHeader title="Tomorrow" subtitle="Tomorrow's solar output with today's dust carried forward, and whether cleaning the panels this week pays for itself." />
+      <Loaded data={fc} action="Loading the forecast" retry={retry}>
+        {(f) => {
+          const total = f.hourly_kwh.reduce((a, b) => a + b, 0);
+          const clean = f.hourly_clean_kwh.reduce((a, b) => a + b, 0);
+          const c = f.cleaning;
+          return (
+            <>
+              {f.notice && (
+                <div role="status" className="rounded-md border border-sky-300 bg-sky-50 px-4 py-2 text-sm text-sky-900">{f.notice}</div>
+              )}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <Stat label={`Solar on ${f.day}`} value={kwh(total)} note={f.source === "live" ? "live forecast" : "stored data for this date"} />
+                <Stat label="Dust loss" value={pct(1 - total / (clean || 1))} note={`soiling ratio ${f.soiling_ratio.toFixed(3)}`} />
+                <Stat label="If panels were clean" value={kwh(clean)} />
+              </div>
+              <Card title="Hourly forecast"><ForecastCurve soiled={f.hourly_kwh} clean={f.hourly_clean_kwh} /></Card>
+              <Card title="Cleaning advice" className={c.no_cleaning ? "" : "border-emerald-300"}>
+                {c.no_cleaning ? (
+                  <p className="text-sm" data-testid="cleaning-advice">
+                    Cleaning does not pay this week. The best day would recover {kwh(c.recovered_kwh)} worth {inr(c.max_value_inr)},
+                    less than the {inr(c.cleaning_cost_inr)} cleaning cost<AssumptionLabel />.
+                  </p>
+                ) : (
+                  <p className="text-sm" data-testid="cleaning-advice">
+                    <strong>Clean on {c.recommended_day}.</strong> Over the next 14 days this recovers {kwh(c.recovered_kwh)} worth{" "}
+                    {inr(c.recovered_value_inr)}, more than the {inr(c.cleaning_cost_inr)} cleaning cost<AssumptionLabel />.
+                  </p>
+                )}
+                <p className="mt-2 text-xs text-slate-500">Clean early in the morning or late afternoon, never on hot glass at midday. Use soft water and a soft brush. Ask a qualified installer before working on a roof.</p>
+              </Card>
+              <Attribution sources={f.attribution} />
+            </>
+          );
+        }}
+      </Loaded>
+    </div>
+  );
+}

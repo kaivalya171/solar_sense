@@ -1,0 +1,9 @@
+{
+ "site_id": "ajmer_school",
+ "annual_on_site_solar_kwh": 24015.768358109817,
+ "annual_export_kwh": 21467.52309297512,
+ "annual_import_reduction_mwh": 45.48329145108494,
+ "co2_avoided_t": 32.29313693027031,
+ "emission_factor_t_per_mwh": 0.71,
+ "shifted_energy_kwh": 49.4
+}

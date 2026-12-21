@@ -6,6 +6,7 @@ import { App } from "../src/App";
 import { request } from "../src/api/client";
 import { ErrorBanner } from "../src/components/ErrorBanner";
 import { PAGES } from "../src/components/Header";
+import { mockApi } from "./helpers";
 
 function mockFetch(handler: (url: string) => Response | Promise<Response>) {
   return vi.spyOn(globalThis, "fetch").mockImplementation((input) => Promise.resolve(handler(String(input))));
@@ -16,13 +17,13 @@ const json = (body: unknown, status = 200) =>
 
 describe("layout shell", () => {
   it("shows API connected when the service and model are up", async () => {
-    mockFetch(() => json({ api: true, llm_available: true }));
+    mockApi();
     render(<MemoryRouter initialEntries={["/onboard"]}><App /></MemoryRouter>);
     expect(await screen.findByText("API connected")).toBeInTheDocument();
   });
 
   it("shows AI unavailable when the model is down", async () => {
-    mockFetch(() => json({ api: true, llm_available: false }));
+    mockApi(({ path }) => (path === "/status" ? json({ api: true, llm_available: false }) : undefined));
     render(<MemoryRouter><App /></MemoryRouter>);
     expect(await screen.findByText(/AI unavailable/)).toBeInTheDocument();
   });
@@ -31,16 +32,17 @@ describe("layout shell", () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("network"));
     render(<MemoryRouter><App /></MemoryRouter>);
     expect(await screen.findByText("Service unreachable")).toBeInTheDocument();
+    expect((await screen.findAllByRole("button", { name: "Retry" })).length).toBeGreaterThan(0);
   });
 
   it.each(PAGES.map((p) => [p.path, p.label]))("renders route %s", async (path, label) => {
-    mockFetch(() => json({ api: true, llm_available: true }));
+    mockApi();
     render(<MemoryRouter initialEntries={[path]}><App /></MemoryRouter>);
-    expect(await screen.findByRole("heading", { name: label })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: new RegExp(label) })).toBeInTheDocument();
   });
 
   it("links to all eight pages", () => {
-    mockFetch(() => json({ api: true, llm_available: true }));
+    mockApi();
     render(<MemoryRouter><App /></MemoryRouter>);
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(nav.querySelectorAll("a")).toHaveLength(8);

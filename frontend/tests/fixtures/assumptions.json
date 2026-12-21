@@ -1,0 +1,428 @@
+{
+ "assumptions": [
+  {
+   "key": "tod_rules_2023",
+   "value": {
+    "solar_hours_min_rebate_pct": 20,
+    "peak_min_surcharge_pct_ci": 20,
+    "peak_min_surcharge_pct_other": 10,
+    "ci_effective_from": "2024-04-01",
+    "ci_min_load_kw": 10,
+    "others_effective_from": "2025-04-01"
+   },
+   "unit": null,
+   "description": "Electricity (Rights of Consumers) Amendment Rules 2023 ToD provisions, as remembered.",
+   "verified": false,
+   "check_source": "Ministry of Power gazette notification, June 2023 (PIB press release)"
+  },
+  {
+   "key": "rerc_single_order",
+   "value": 1.0,
+   "unit": null,
+   "description": "One RERC tariff order applies to JVVNL, AVVNL and JdVVNL.",
+   "verified": false,
+   "check_source": "Latest RERC tariff order for Rajasthan DISCOMs (rerc.rajasthan.gov.in)"
+  },
+  {
+   "key": "cleaning_cost_inr",
+   "value": {
+    "per_kwp": 15,
+    "minimum": 150
+   },
+   "unit": "INR per cleaning",
+   "description": "Cost of one manual panel cleaning by site staff or the owner (labour and water). Cleaning advice is sensitive to this value.",
+   "verified": false,
+   "check_source": "Local installer quote in Jaipur or Ajmer"
+  },
+  {
+   "key": "cleaning_rain_threshold_mm",
+   "value": 5.0,
+   "unit": "mm",
+   "description": "Rain within the accumulation period that washes panels clean.",
+   "verified": false,
+   "check_source": "pvlib HSU soiling example and Coello and Boyle 2019"
+  },
+  {
+   "key": "rain_accum_period_h",
+   "value": 24,
+   "unit": "h",
+   "description": "Rain accumulation period for the cleaning threshold.",
+   "verified": false,
+   "check_source": "pvlib.soiling.hsu documentation"
+  },
+  {
+   "key": "pm_deposition_velocity",
+   "value": {
+    "2_5": 0.0009,
+    "10": 0.004
+   },
+   "unit": "m/s",
+   "description": "Settling velocities used by the HSU soiling model.",
+   "verified": false,
+   "check_source": "pvlib.soiling.hsu defaults (Seinfeld and Pandis 2001)"
+  },
+  {
+   "key": "grid_emission_factor_t_per_mwh",
+   "value": 0.71,
+   "unit": "tCO2/MWh",
+   "description": "Indian grid CO2 emission factor.",
+   "verified": false,
+   "check_source": "CEA CO2 Baseline Database, latest version"
+  },
+  {
+   "key": "naive_specific_yield_kwh_per_kwp",
+   "value": 1642.5,
+   "unit": "kWh/kWp/year",
+   "description": "Yield a naive calculator assumes (4.5 kWh per kWp per day).",
+   "verified": false,
+   "check_source": "Typical rooftop calculator default"
+  },
+  {
+   "key": "average_rate_method",
+   "value": "annual bill without solar / annual billed units",
+   "unit": null,
+   "description": "How a naive calculator values each solar kWh.",
+   "verified": false,
+   "check_source": "Typical rooftop calculator method"
+  },
+  {
+   "key": "specific_yield_band_kwh_per_kwp",
+   "value": [
+    1300,
+    1900
+   ],
+   "unit": "kWh/kWp/year",
+   "description": "Sanity band for simulated annual AC yield in Rajasthan.",
+   "verified": false,
+   "check_source": "Global Solar Atlas values for Jaipur and Ajmer"
+  },
+  {
+   "key": "battery_pack_cost_inr_per_kwh",
+   "value": 22000,
+   "unit": "INR/kWh",
+   "description": "Installed LFP home battery cost used for wear cost.",
+   "verified": false,
+   "check_source": "Rajasthan installer quote"
+  },
+  {
+   "key": "battery_cycle_life",
+   "value": 6000,
+   "unit": "cycles",
+   "description": "Rated LFP cycle life.",
+   "verified": false,
+   "check_source": "Battery datasheet"
+  },
+  {
+   "key": "battery_round_trip_efficiency",
+   "value": 0.92,
+   "unit": "fraction",
+   "description": "LFP round-trip efficiency (split equally between charge and discharge).",
+   "verified": false,
+   "check_source": "Battery datasheet"
+  },
+  {
+   "key": "domestic_cd_default",
+   "value": "sanctioned kW treated as kVA",
+   "unit": null,
+   "description": "Contract_Demand for domestic consumers when the bill shows none.",
+   "verified": false,
+   "check_source": "RERC supply code"
+  },
+  {
+   "key": "default_power_factor_base",
+   "value": 0.95,
+   "unit": "fraction",
+   "description": "Power factor of the non-deferrable base load.",
+   "verified": false,
+   "check_source": "Site energy audit"
+  },
+  {
+   "key": "demand_interval_note",
+   "value": "hourly averages",
+   "unit": null,
+   "description": "The Planner checks contract demand on hourly averages; meters record 15 or 30 minute demand.",
+   "verified": false,
+   "check_source": "DISCOM metering specification"
+  },
+  {
+   "key": "pm_surya_ghar_subsidy",
+   "value": {
+    "first_2kw_per_kw": 30000,
+    "third_kw": 18000,
+    "cap": 78000
+   },
+   "unit": "INR",
+   "description": "PM Surya Ghar Muft Bijli Yojana central subsidy for homes (stretch goal only).",
+   "verified": false,
+   "check_source": "pmsuryaghar.gov.in"
+  }
+ ],
+ "unverified_rules": [
+  {
+   "rule_id": "DS-FIXED",
+   "category": "DS",
+   "kind": "fixed",
+   "description": "Fixed charge per kW of sanctioned load per month",
+   "value": {
+    "basis": "per_kw",
+    "rate_inr": 100.0
+   },
+   "check_source": "RERC Tariff Order FY 2024-25, Schedule DS, fixed charges"
+  },
+  {
+   "rule_id": "DS-ENERGY",
+   "category": "DS",
+   "kind": "energy",
+   "description": "Telescopic energy charge slabs (units per month)",
+   "value": [
+    {
+     "from_units": 0.0,
+     "to_units": 50.0,
+     "rate_inr_per_kwh": 4.75
+    },
+    {
+     "from_units": 50.0,
+     "to_units": 150.0,
+     "rate_inr_per_kwh": 6.5
+    },
+    {
+     "from_units": 150.0,
+     "to_units": 300.0,
+     "rate_inr_per_kwh": 7.35
+    },
+    {
+     "from_units": 300.0,
+     "to_units": 500.0,
+     "rate_inr_per_kwh": 7.65
+    },
+    {
+     "from_units": 500.0,
+     "to_units": null,
+     "rate_inr_per_kwh": 7.95
+    }
+   ],
+   "check_source": "RERC Tariff Order FY 2024-25, Schedule DS, energy charges"
+  },
+  {
+   "rule_id": "DS-TOD",
+   "category": "DS",
+   "kind": "tod",
+   "description": "Time-of-Day: solar-hour rebate and evening peak surcharge on the energy rate",
+   "value": [
+    {
+     "label": "solar",
+     "start_hour": 9,
+     "end_hour": 17,
+     "adjustment_kind": "percent",
+     "adjustment": -20.0
+    },
+    {
+     "label": "peak",
+     "start_hour": 18,
+     "end_hour": 22,
+     "adjustment_kind": "percent",
+     "adjustment": 10.0
+    }
+   ],
+   "check_source": "Electricity (Rights of Consumers) Amendment Rules 2023, Rule 8A, Time of Day tariff"
+  },
+  {
+   "rule_id": "DS-EXPORT-NET",
+   "category": "DS",
+   "kind": "export",
+   "description": "Net metering: exports offset imports; monthly surplus settled at the average power purchase cost",
+   "value": {
+    "metering_type": "net",
+    "export_rate_inr_per_kwh": 3.14,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "check_source": "RERC (Connectivity and Net Metering for Rooftop and Small Solar Grid Interactive Systems) Regulations, Energy accounting and settlement"
+  },
+  {
+   "rule_id": "DS-EXPORT-GROSS",
+   "category": "DS",
+   "kind": "export",
+   "description": "Gross metering: all solar energy sold at the feed-in rate; all consumption billed",
+   "value": {
+    "metering_type": "gross",
+    "export_rate_inr_per_kwh": 3.26,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "check_source": "RERC net metering regulations, Gross metering arrangement"
+  },
+  {
+   "rule_id": "DS-EXPORT-NETBILL",
+   "category": "DS",
+   "kind": "export",
+   "description": "Net billing: imports billed at tariff, exports credited at the export rate",
+   "value": {
+    "metering_type": "net_billing",
+    "export_rate_inr_per_kwh": 3.14,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "check_source": "RERC net metering regulations, Net billing arrangement"
+  },
+  {
+   "rule_id": "DS-DUTY",
+   "category": "DS",
+   "kind": "duty",
+   "description": "Electricity duty per unit billed",
+   "value": {
+    "basis": "per_kwh",
+    "value": 0.4
+   },
+   "check_source": "Rajasthan Electricity (Duty) Act notification, Duty rate, domestic"
+  },
+  {
+   "rule_id": "DS-CESS",
+   "category": "DS",
+   "kind": "other",
+   "description": "Urban cess per unit billed",
+   "value": {
+    "description": "Urban cess",
+    "rate_inr_per_kwh": 0.15
+   },
+   "check_source": "Government of Rajasthan cess notification, Urban cess"
+  },
+  {
+   "rule_id": "NDS-FIXED",
+   "category": "NDS",
+   "kind": "fixed",
+   "description": "Meter and service charge per connection per month",
+   "value": {
+    "basis": "per_connection",
+    "rate_inr": 150.0
+   },
+   "check_source": "RERC Tariff Order FY 2024-25, Schedule NDS, fixed charges"
+  },
+  {
+   "rule_id": "NDS-ENERGY",
+   "category": "NDS",
+   "kind": "energy",
+   "description": "Telescopic energy charge slabs (units per month)",
+   "value": [
+    {
+     "from_units": 0.0,
+     "to_units": 100.0,
+     "rate_inr_per_kwh": 7.65
+    },
+    {
+     "from_units": 100.0,
+     "to_units": 200.0,
+     "rate_inr_per_kwh": 8.3
+    },
+    {
+     "from_units": 200.0,
+     "to_units": 500.0,
+     "rate_inr_per_kwh": 8.6
+    },
+    {
+     "from_units": 500.0,
+     "to_units": null,
+     "rate_inr_per_kwh": 8.95
+    }
+   ],
+   "check_source": "RERC Tariff Order FY 2024-25, Schedule NDS, energy charges"
+  },
+  {
+   "rule_id": "NDS-TOD",
+   "category": "NDS",
+   "kind": "tod",
+   "description": "Time-of-Day for loads of 10 kW and above: solar-hour rebate and evening peak surcharge",
+   "value": [
+    {
+     "label": "solar",
+     "start_hour": 9,
+     "end_hour": 17,
+     "adjustment_kind": "percent",
+     "adjustment": -20.0
+    },
+    {
+     "label": "peak",
+     "start_hour": 18,
+     "end_hour": 22,
+     "adjustment_kind": "percent",
+     "adjustment": 20.0
+    }
+   ],
+   "check_source": "Electricity (Rights of Consumers) Amendment Rules 2023, Rule 8A, Time of Day tariff"
+  },
+  {
+   "rule_id": "NDS-DEMAND",
+   "category": "NDS",
+   "kind": "demand",
+   "description": "Demand charge per kVA of billing demand; excess over contract demand billed at twice the rate",
+   "value": {
+    "rate_inr_per_kva": 255.0,
+    "billing_floor_pct": 75.0,
+    "excess_tolerance_pct": 5.0,
+    "excess_multiplier": 2.0
+   },
+   "check_source": "RERC Tariff Order FY 2024-25, Schedule NDS, demand charge and excess demand"
+  },
+  {
+   "rule_id": "NDS-EXPORT-NET",
+   "category": "NDS",
+   "kind": "export",
+   "description": "Net metering: exports offset imports; monthly surplus settled at the average power purchase cost",
+   "value": {
+    "metering_type": "net",
+    "export_rate_inr_per_kwh": 3.14,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "check_source": "RERC net metering regulations, Energy accounting and settlement"
+  },
+  {
+   "rule_id": "NDS-EXPORT-GROSS",
+   "category": "NDS",
+   "kind": "export",
+   "description": "Gross metering: all solar energy sold at the feed-in rate; all consumption billed",
+   "value": {
+    "metering_type": "gross",
+    "export_rate_inr_per_kwh": 3.26,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "check_source": "RERC net metering regulations, Gross metering arrangement"
+  },
+  {
+   "rule_id": "NDS-EXPORT-NETBILL",
+   "category": "NDS",
+   "kind": "export",
+   "description": "Net billing: imports billed at tariff, exports credited at the export rate",
+   "value": {
+    "metering_type": "net_billing",
+    "export_rate_inr_per_kwh": 3.14,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "check_source": "RERC net metering regulations, Net billing arrangement"
+  },
+  {
+   "rule_id": "NDS-DUTY",
+   "category": "NDS",
+   "kind": "duty",
+   "description": "Electricity duty per unit billed",
+   "value": {
+    "basis": "per_kwh",
+    "value": 1.0
+   },
+   "check_source": "Rajasthan Electricity (Duty) Act notification, Duty rate, non-domestic"
+  },
+  {
+   "rule_id": "NDS-CESS",
+   "category": "NDS",
+   "kind": "other",
+   "description": "Urban cess per unit billed",
+   "value": {
+    "description": "Urban cess",
+    "rate_inr_per_kwh": 0.15
+   },
+   "check_source": "Government of Rajasthan cess notification, Urban cess"
+  }
+ ]
+}

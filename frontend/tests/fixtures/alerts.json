@@ -1,0 +1,42 @@
+[
+ {
+  "alert_id": "506918889d8f",
+  "site_id": "ajmer_school",
+  "kind": "replan",
+  "message": "Solar for the rest of the day is 67% below the approved plan. Proposed changes: Hostel laundry: 09:00\u201311:00; Hostel water heater (storage tank): 11:00\u201313:00; Borewell pump: 14:00\u201317:00; RO water plant: 15:00\u201317:00. Approve the new plan in SolarSense to apply it.",
+  "hour": null,
+  "projected_kva": null,
+  "plan_id": "ajmer_school~2024-05-21~v2",
+  "created_at": "2026-12-21T23:40:30.613255+05:30"
+ },
+ {
+  "alert_id": "f5225b69278f",
+  "site_id": "ajmer_school",
+  "kind": "penalty_warning",
+  "message": "Penalty risk at 11:00: the approved plan would draw 28.4 kVA, above 90% of the 30 kVA contract demand.",
+  "hour": 11,
+  "projected_kva": 28.410989321275064,
+  "plan_id": "ajmer_school~2024-05-21~v1",
+  "created_at": "2026-12-21T23:40:30.613255+05:30"
+ },
+ {
+  "alert_id": "7cb1193f88c4",
+  "site_id": "ajmer_school",
+  "kind": "penalty_warning",
+  "message": "Penalty risk at 10:00: the approved plan would draw 28.6 kVA, above 90% of the 30 kVA contract demand.",
+  "hour": 10,
+  "projected_kva": 28.64211977396891,
+  "plan_id": "ajmer_school~2024-05-21~v1",
+  "created_at": "2026-12-21T23:40:30.613255+05:30"
+ },
+ {
+  "alert_id": "905d9ffaf05d",
+  "site_id": "ajmer_school",
+  "kind": "plan_approved",
+  "message": "Plan approved for 2024-05-21. Start times:\n- Hostel laundry: 10:00\u201312:00\n- Hostel water heater (storage tank): 10:00\u201312:00\n- RO water plant: 10:00\u201312:00\n- Borewell pump: 13:00\u201316:00",
+  "hour": null,
+  "projected_kva": null,
+  "plan_id": "ajmer_school~2024-05-21~v1",
+  "created_at": "2026-12-21T23:40:30.610013+05:30"
+ }
+]

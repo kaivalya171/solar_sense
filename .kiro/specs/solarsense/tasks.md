@@ -313,14 +313,14 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - Run the full backend unit, golden and property suites for tasks 1–8, ensure all tests pass, and ask the user if questions arise.
 
 - [ ] 10. Web_App pages for the deterministic core
-- [ ] 10.1 (P) Build the Onboard page
+- [x] 10.1 (P) Build the Onboard page
   - Add the site picker, the profile editor for PV, battery and Deferrable_Jobs prefilled with Demo_Site defaults, and the confirmation form with client-side validation matching the API rules (bill upload is wired in task 13.1)
   - Done when Vitest shows defaults prefilled, empty fields left empty, invalid fields named with reasons and confirmation blocked
   - _Boundary: Web_App Onboard_
   - _Depends: 1.3, 2.2_
   - _Requirements: 1.3, 1.4, 2.2, 2.4_
 
-- [ ] 10.2 (P) Build the Tariff and Reality pages
+- [x] 10.2 (P) Build the Tariff and Reality pages
   - Tariff: itemised bill lines and the rule table with citation chips and Verified or Unverified badges
   - Reality: waterfall chart with one-line factor explanations, monthly clean versus soiled chart, data attribution and assumption labels on values that depend on unverified inputs
   - Done when Vitest with fixtures renders the badges, citations, waterfall, monthly chart, attribution and assumption labels
@@ -328,7 +328,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 3.1, 3.3, 4.2, 5.3_
   - _Requirements: 1.8, 3.2, 3.3, 5.8, 6.6, 12.6_
 
-- [ ] 10.3 (P) Build the Impact and Assumptions pages
+- [x] 10.3 (P) Build the Impact and Assumptions pages
   - Impact: annual on-site, exported and CO₂ figures, the plan's shifted energy and the emission factor with its assumption label
   - Assumptions: table of every register entry and unverified Tariff_Rule with value, status and source to check
   - Done when Vitest with fixtures renders all figures and every unverified entry
@@ -336,7 +336,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 5.4, 2.3_
   - _Requirements: 12.6, 12.7, 13.4_
 
-- [ ] 10.4 Build the Tomorrow and Plan pages
+- [x] 10.4 Build the Tomorrow and Plan pages
   - Tomorrow: forecast curve, cleaning advice card and the stored-data notice
   - Plan: stacked chart of solar, base load, jobs and grid import with the Contract_Demand line, job timeline, battery pack cost slider and Metering_Type toggle that call the preview endpoint, Create plan, Approve and Reject, alerts panel and Inject_Cloud control
   - Done when Vitest shows the Contract_Demand line and timeline from fixtures, slider and toggle triggering a preview with updated cost difference, and alerts listed after a mocked Inject_Cloud

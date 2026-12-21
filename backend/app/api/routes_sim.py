@@ -46,3 +46,24 @@ def get_reality(site_id: str, request: Request) -> dict:
 def get_impact(site_id: str, request: Request) -> dict:
     shifted = getattr(request.app.state, "shifted_energy", lambda reg, sid: None)(registry(request), site_id)
     return impact(reality_or_error(request, site_id), shifted).to_json()
+
+
+@router.get("/bill/monthly")
+def bill_monthly(site_id: str, request: Request, month: int = 5, with_solar: bool = True) -> dict:
+    """Itemised bill for one month of the simulated year, with or without solar."""
+    from app.core.billing.engine import compute_bill
+    from app.core.models import YearMonth
+    from app.core.reality.waterfall import rules_for
+
+    if not 1 <= month <= 12:
+        raise ApiError(422, "invalid", "month must be 1-12", {"month": "1-12"})
+    profile = confirmed_profile(request, site_id)
+    r = reality_or_error(request, site_id)
+    imp = r.flows.imp if with_solar else r.flows.load
+    exp = r.flows.exp if with_solar else r.flows.exp * 0
+    mask = imp.index.month == month
+    i = imp[mask].to_numpy()
+    bill = compute_bill(rules_for(profile), profile, YearMonth(year=int(imp.index[0].year), month=month),
+                        i.tolist(), exp[mask].to_numpy().tolist(),
+                        max_demand_kva=float(i.max() / profile.base_power_factor))
+    return bill.model_dump(mode="json")

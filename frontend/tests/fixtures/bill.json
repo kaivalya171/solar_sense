@@ -1,0 +1,122 @@
+{
+ "month": {
+  "year": 2024,
+  "month": 5
+ },
+ "lines": [
+  {
+   "kind": "fixed",
+   "description": "Meter and service charge per connection per month",
+   "quantity": 1.0,
+   "unit": "connection",
+   "amount_inr": 150.0,
+   "rule_id": "NDS-FIXED",
+   "citation": {
+    "document": "RERC Tariff Order FY 2024-25",
+    "clause": "Schedule NDS, fixed charges",
+    "page": null,
+    "quote": "PLACEHOLDER: non-domestic fixed charge",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "kind": "energy",
+   "description": "Energy charge (telescopic slabs)",
+   "quantity": 2535.673038220496,
+   "unit": "kWh",
+   "amount_inr": 22394.27369207344,
+   "rule_id": "NDS-ENERGY",
+   "citation": {
+    "document": "RERC Tariff Order FY 2024-25",
+    "clause": "Schedule NDS, energy charges",
+    "page": null,
+    "quote": "PLACEHOLDER: non-domestic energy charge slabs",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "kind": "tod",
+   "description": "Time-of-Day adjustment (solar-hour rebate and peak surcharge)",
+   "quantity": 1155.031010876608,
+   "unit": "kWh",
+   "amount_inr": 1544.7739571191871,
+   "rule_id": "NDS-TOD",
+   "citation": {
+    "document": "Electricity (Rights of Consumers) Amendment Rules 2023",
+    "clause": "Rule 8A, Time of Day tariff",
+    "page": null,
+    "quote": "PLACEHOLDER: C&I consumers of 10 kW and above; solar hours at least 20% below normal; peak at least 20% above normal",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "kind": "demand",
+   "description": "Demand charge on billing demand",
+   "quantity": 22.5,
+   "unit": "kVA",
+   "amount_inr": 5737.5,
+   "rule_id": "NDS-DEMAND",
+   "citation": {
+    "document": "RERC Tariff Order FY 2024-25",
+    "clause": "Schedule NDS, demand charge and excess demand",
+    "page": null,
+    "quote": "PLACEHOLDER: billing demand floor, tolerance and excess demand penalty",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "kind": "export_credit",
+   "description": "Net metering: credited units offset imports; monthly surplus settled at export rate",
+   "quantity": 1064.0462730908541,
+   "unit": "kWh",
+   "amount_inr": -0.0,
+   "rule_id": "NDS-EXPORT-NET",
+   "citation": {
+    "document": "RERC net metering regulations",
+    "clause": "Energy accounting and settlement",
+    "page": null,
+    "quote": "PLACEHOLDER: net metering settlement rate and capacity limit",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "kind": "duty",
+   "description": "Electricity duty per unit billed",
+   "quantity": 2535.673038220496,
+   "unit": "kWh",
+   "amount_inr": 2535.673038220496,
+   "rule_id": "NDS-DUTY",
+   "citation": {
+    "document": "Rajasthan Electricity (Duty) Act notification",
+    "clause": "Duty rate, non-domestic",
+    "page": null,
+    "quote": "PLACEHOLDER: electricity duty for non-domestic consumers",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "kind": "other",
+   "description": "Urban cess",
+   "quantity": 2535.673038220496,
+   "unit": "kWh",
+   "amount_inr": 380.3509557330744,
+   "rule_id": "NDS-CESS",
+   "citation": {
+    "document": "Government of Rajasthan cess notification",
+    "clause": "Urban cess",
+    "page": null,
+    "quote": "PLACEHOLDER: urban cess rate",
+    "verified": false,
+    "url": null
+   }
+  }
+ ],
+ "total_inr": 32742.571643146195,
+ "billed_units": 2535.673038220496
+}

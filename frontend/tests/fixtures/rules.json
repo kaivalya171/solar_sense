@@ -1,0 +1,160 @@
+{
+ "matched": true,
+ "category": "NDS",
+ "category_name": "Non-Domestic Service (institutions, schools, hostels, hospitals)",
+ "rules": [
+  {
+   "rule_id": "NDS-FIXED",
+   "kind": "fixed",
+   "description": "Meter and service charge per connection per month",
+   "body": {
+    "basis": "per_connection",
+    "rate_inr": 150.0
+   },
+   "citation": {
+    "document": "RERC Tariff Order FY 2024-25",
+    "clause": "Schedule NDS, fixed charges",
+    "page": null,
+    "quote": "PLACEHOLDER: non-domestic fixed charge",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "rule_id": "NDS-ENERGY",
+   "kind": "energy",
+   "description": "Telescopic energy charge slabs (units per month)",
+   "body": [
+    {
+     "from_units": 0.0,
+     "to_units": 100.0,
+     "rate_inr_per_kwh": 7.65
+    },
+    {
+     "from_units": 100.0,
+     "to_units": 200.0,
+     "rate_inr_per_kwh": 8.3
+    },
+    {
+     "from_units": 200.0,
+     "to_units": 500.0,
+     "rate_inr_per_kwh": 8.6
+    },
+    {
+     "from_units": 500.0,
+     "to_units": null,
+     "rate_inr_per_kwh": 8.95
+    }
+   ],
+   "citation": {
+    "document": "RERC Tariff Order FY 2024-25",
+    "clause": "Schedule NDS, energy charges",
+    "page": null,
+    "quote": "PLACEHOLDER: non-domestic energy charge slabs",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "rule_id": "NDS-TOD",
+   "kind": "tod",
+   "description": "Time-of-Day for loads of 10 kW and above: solar-hour rebate and evening peak surcharge",
+   "body": [
+    {
+     "label": "solar",
+     "start_hour": 9,
+     "end_hour": 17,
+     "adjustment_kind": "percent",
+     "adjustment": -20.0
+    },
+    {
+     "label": "peak",
+     "start_hour": 18,
+     "end_hour": 22,
+     "adjustment_kind": "percent",
+     "adjustment": 20.0
+    }
+   ],
+   "citation": {
+    "document": "Electricity (Rights of Consumers) Amendment Rules 2023",
+    "clause": "Rule 8A, Time of Day tariff",
+    "page": null,
+    "quote": "PLACEHOLDER: C&I consumers of 10 kW and above; solar hours at least 20% below normal; peak at least 20% above normal",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "rule_id": "NDS-DEMAND",
+   "kind": "demand",
+   "description": "Demand charge per kVA of billing demand; excess over contract demand billed at twice the rate",
+   "body": {
+    "rate_inr_per_kva": 255.0,
+    "billing_floor_pct": 75.0,
+    "excess_tolerance_pct": 5.0,
+    "excess_multiplier": 2.0
+   },
+   "citation": {
+    "document": "RERC Tariff Order FY 2024-25",
+    "clause": "Schedule NDS, demand charge and excess demand",
+    "page": null,
+    "quote": "PLACEHOLDER: billing demand floor, tolerance and excess demand penalty",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "rule_id": "NDS-EXPORT-NET",
+   "kind": "export",
+   "description": "Net metering: exports offset imports; monthly surplus settled at the average power purchase cost",
+   "body": {
+    "metering_type": "net",
+    "export_rate_inr_per_kwh": 3.14,
+    "cap_kind": "pct_of_sanctioned",
+    "cap_value": 100.0
+   },
+   "citation": {
+    "document": "RERC net metering regulations",
+    "clause": "Energy accounting and settlement",
+    "page": null,
+    "quote": "PLACEHOLDER: net metering settlement rate and capacity limit",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "rule_id": "NDS-DUTY",
+   "kind": "duty",
+   "description": "Electricity duty per unit billed",
+   "body": {
+    "basis": "per_kwh",
+    "value": 1.0
+   },
+   "citation": {
+    "document": "Rajasthan Electricity (Duty) Act notification",
+    "clause": "Duty rate, non-domestic",
+    "page": null,
+    "quote": "PLACEHOLDER: electricity duty for non-domestic consumers",
+    "verified": false,
+    "url": null
+   }
+  },
+  {
+   "rule_id": "NDS-CESS",
+   "kind": "other",
+   "description": "Urban cess per unit billed",
+   "body": {
+    "description": "Urban cess",
+    "rate_inr_per_kwh": 0.15
+   },
+   "citation": {
+    "document": "Government of Rajasthan cess notification",
+    "clause": "Urban cess",
+    "page": null,
+    "quote": "PLACEHOLDER: urban cess rate",
+    "verified": false,
+    "url": null
+   }
+  }
+ ]
+}

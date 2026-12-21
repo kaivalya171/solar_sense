@@ -1,0 +1,88 @@
+{
+ "site_id": "ajmer_school",
+ "name": "Ajmer school and hostel",
+ "data_site_id": "ajmer_school",
+ "discom": "AVVNL",
+ "category": "NDS",
+ "sanctioned_kw": 50.0,
+ "contract_demand_kva": 30.0,
+ "metering_type": "net",
+ "monthly_units": [
+  4200.0,
+  4000.0,
+  4600.0,
+  5600.0,
+  6400.0,
+  5200.0,
+  4700.0,
+  4900.0,
+  5100.0,
+  4800.0,
+  4300.0,
+  4200.0
+ ],
+ "recorded_max_demand_kva": 27.5,
+ "pv": {
+  "kwp": 30.0,
+  "tilt_deg": 22.0,
+  "azimuth_deg": 180.0,
+  "system_loss_pct": 14.0,
+  "last_cleaned": "2024-03-25"
+ },
+ "battery": {
+  "usable_kwh": 20.0,
+  "max_power_kw": 10.0,
+  "soc_min_kwh": 2.0,
+  "soc_max_kwh": 19.0,
+  "eta_charge": 0.96,
+  "eta_discharge": 0.96,
+  "pack_cost_inr": 440000.0,
+  "cycle_life": 6000,
+  "initial_soc_kwh": 6.0
+ },
+ "jobs": [
+  {
+   "job_id": "borewell_pump",
+   "name": "Borewell pump",
+   "kw": 7.5,
+   "duration_h": 3,
+   "window_start": 6,
+   "window_end": 19,
+   "usual_start": 16,
+   "power_factor": 0.8
+  },
+  {
+   "job_id": "laundry",
+   "name": "Hostel laundry",
+   "kw": 6.0,
+   "duration_h": 2,
+   "window_start": 8,
+   "window_end": 21,
+   "usual_start": 18,
+   "power_factor": 0.9
+  },
+  {
+   "job_id": "water_heater",
+   "name": "Hostel water heater (storage tank)",
+   "kw": 9.0,
+   "duration_h": 2,
+   "window_start": 5,
+   "window_end": 18,
+   "usual_start": 5,
+   "power_factor": 1.0
+  },
+  {
+   "job_id": "ro_plant",
+   "name": "RO water plant",
+   "kw": 2.2,
+   "duration_h": 2,
+   "window_start": 7,
+   "window_end": 20,
+   "usual_start": 18,
+   "power_factor": 0.8
+  }
+ ],
+ "base_power_factor": 0.95,
+ "notification_email": null,
+ "confirmed": true
+}

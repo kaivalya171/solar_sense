@@ -60,3 +60,12 @@ def test_endpoints(client):
     assert len(body["factors"]) == 5 and len(body["monthly"]) == 12 and body["assumption_keys"]
     imp = client.get("/impact", params={"site_id": "ajmer_school"}).json()
     assert {"annual_on_site_solar_kwh", "annual_export_kwh", "co2_avoided_t", "emission_factor_t_per_mwh"} <= set(imp)
+
+
+def test_monthly_bill_endpoint(client):
+    with_solar = client.get("/bill/monthly", params={"site_id": "ajmer_school", "month": 5}).json()
+    without = client.get("/bill/monthly", params={"site_id": "ajmer_school", "month": 5,
+                                                  "with_solar": False}).json()
+    assert with_solar["total_inr"] < without["total_inr"]
+    assert abs(sum(line["amount_inr"] for line in with_solar["lines"]) - with_solar["total_inr"]) < 1e-6
+    assert client.get("/bill/monthly", params={"site_id": "ajmer_school", "month": 13}).status_code == 422
