@@ -70,7 +70,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - **Validates: Requirements 3.4, 4.2**
   - _Depends: 2.3_
 
-- [ ] 2.5 (P) Implement the live weather client with fallback
+- [x] 2.5 (P) Implement the live weather client with fallback
   - Request the next-day Open-Meteo forecast and air quality with a 10-second timeout; on any error or timeout return the stored-year slice for the same day marked as stored data
   - Done when tests with a stubbed failing and a stubbed slow server both return stored data with the stored-data flag set
   - _Boundary: WeatherClient_
