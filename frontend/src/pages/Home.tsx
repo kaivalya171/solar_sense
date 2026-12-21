@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type {
@@ -16,6 +16,7 @@ import { hour, inr, kwh, num } from "../lib/format";
 import { useSite } from "../state/SiteContext";
 
 type Preview = PlanResult | Infeasible;
+type FlowNode = "solar" | "load" | "jobs" | "battery" | "grid";
 
 function Chevron() {
   return (
@@ -34,74 +35,128 @@ function RowIcon({ bg, color, children }: { bg: string; color: string; children:
 }
 
 function Callout({
+  id,
   xPct,
   yPct,
   direction,
   dotColor,
   value,
   label,
+  active,
+  dimmed,
+  onSelect,
 }: {
+  id: FlowNode;
   xPct: number;
   yPct: number;
   direction: "up" | "down";
   dotColor: string;
   value: string;
   label: string;
+  active: boolean;
+  dimmed: boolean;
+  onSelect: (id: FlowNode) => void;
 }) {
-  // Top callouts hang from top edge down to yPct; bottom callouts rise from bottom edge up to yPct.
+  const shared: CSSProperties = {
+    position: "absolute",
+    left: `${xPct}%`,
+    display: "flex",
+    flexDirection: "column",
+    alignItems: "flex-start",
+    transform: "translateX(-8px)",
+    pointerEvents: "none",
+    opacity: dimmed ? 0.45 : 1,
+    transition: "opacity 160ms ease",
+  };
+
   if (direction === "down") {
     return (
-      <div
-        style={{
-          position: "absolute",
-          left: `${xPct}%`,
-          top: "3%",
-          height: `${Math.max(8, yPct - 3)}%`,
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          transform: "translateX(-8px)",
-          pointerEvents: "none",
-        }}
-        className="ss-callout-node"
-      >
-        <div className="ss-callout-label">
+      <div style={{ ...shared, top: "2%", height: `${Math.max(8, yPct - 2)}%` }} className="ss-callout-node">
+        <button
+          type="button"
+          onClick={() => onSelect(id)}
+          className={`ss-callout-btn ${active ? "ss-callout-btn-active" : ""}`}
+        >
           <div className="ss-callout-val">{value}</div>
           <div className="ss-callout-key">{label}</div>
-        </div>
+        </button>
         <div className="ss-callout-line" style={{ flex: 1 }} />
         <span className="ss-callout-dot" style={{ background: dotColor }} />
       </div>
     );
   }
   return (
-    <div
-      style={{
-        position: "absolute",
-        left: `${xPct}%`,
-        top: `${yPct}%`,
-        bottom: "2%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "flex-start",
-        transform: "translateX(-8px)",
-        pointerEvents: "none",
-      }}
-      className="ss-callout-node"
-    >
+    <div style={{ ...shared, top: `${yPct}%`, bottom: "2%" }} className="ss-callout-node">
       <span className="ss-callout-dot" style={{ background: dotColor }} />
       <div className="ss-callout-line" style={{ flex: 1 }} />
-      <div className="ss-callout-label">
+      <button
+        type="button"
+        onClick={() => onSelect(id)}
+        className={`ss-callout-btn ${active ? "ss-callout-btn-active" : ""}`}
+      >
         <div className="ss-callout-val">{value}</div>
         <div className="ss-callout-key">{label}</div>
-      </div>
+      </button>
     </div>
+  );
+}
+
+function flowDur(kw: number): { css: CSSProperties; sec: string } {
+  const secNum = Math.max(0.55, Math.min(2.2, 2.0 - Math.abs(kw) * 0.08));
+  const sec = `${secNum.toFixed(2)}s`;
+  return { css: { "--ss-flow-dur": sec } as CSSProperties, sec };
+}
+
+function EnergyPath({
+  d,
+  color,
+  kw,
+  reverse = false,
+  dimmed = false,
+}: {
+  d: string;
+  color: string;
+  kw: number;
+  reverse?: boolean;
+  dimmed?: boolean;
+}) {
+  const { css, sec } = flowDur(kw);
+  const dur = `${Math.max(1.1, parseFloat(sec) * 1.45).toFixed(2)}s`;
+  return (
+    <g style={{ opacity: dimmed ? 0.14 : 1, transition: "opacity 160ms ease" }}>
+      <path d={d} fill="none" stroke={color} strokeOpacity="0.28" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={d}
+        className={reverse ? "ss-energy-stream-rev" : "ss-energy-stream"}
+        style={{ ...css, stroke: color }}
+      />
+      <circle r="5" fill="#ffffff" stroke={color} strokeWidth="2.5">
+        <animateMotion
+          dur={dur}
+          repeatCount="indefinite"
+          keyPoints={reverse ? "1;0" : "0;1"}
+          keyTimes="0;1"
+          calcMode="linear"
+          path={d}
+        />
+      </circle>
+    </g>
   );
 }
 
 export function Home() {
   const { siteId, setSiteId } = useSite();
   const [selectedHour, setSelectedHour] = useState(11);
+  const [playing, setPlaying] = useState(false);
+  const [focus, setFocus] = useState<FlowNode | null>(null);
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      setSelectedHour((prev) => (prev + 1) % 24);
+    }, 700);
+    return () => window.clearInterval(id);
+  }, [playing]);
 
   const [sites] = useApi(() => api.get<SiteSummary[]>("/sites"), []);
   const [profile] = useApi(() => api.get<SiteProfile>(`/sites/${siteId}`), [siteId]);
@@ -132,17 +187,42 @@ export function Home() {
     ? "Live data unavailable"
     : !plan
       ? "Loading site flow…"
-      : pv > 0.05
-        ? `Generating solar · ${hour(selectedHour)}`
-        : exp > 0.05
-          ? `Exporting to grid · ${hour(selectedHour)}`
-          : `Standby · ${hour(selectedHour)}`;
+      : pv > 0.05 && exp > 0.05
+        ? `Solar powering site & exporting ${num(exp, 1)} kW to grid · ${hour(selectedHour)}`
+        : pv > 0.05
+          ? `Generating solar (${num(pv, 1)} kW) · ${hour(selectedHour)}`
+          : dis > 0.05
+            ? `Battery supplying site · ${hour(selectedHour)}`
+            : `Drawing ${num(imp, 1)} kW from grid · ${hour(selectedHour)}`;
 
   const currentSite = sites.state === "ready"
     ? sites.data.find((s) => s.site_id === siteId)
     : null;
 
   const siteTitle = currentSite?.name ?? (profile.state === "ready" ? profile.data.name : "My Site");
+  const toggleFocus = (node: FlowNode) => setFocus((prev) => (prev === node ? null : node));
+  const isDimmed = (a: FlowNode, b?: FlowNode) => Boolean(focus && focus !== a && focus !== b);
+
+  // SVG paths mapped onto 1344×756 solar-home.jpg coordinates:
+  // Solar array (715,245) -> roof edge (742,348) -> Wall meter hub (740,562)
+  const PATH_SOLAR_TO_HUB = "M 715 245 L 742 348 L 740 562";
+  // Meter hub (740,562) -> House windows / site load (932,480)
+  const PATH_HUB_TO_LOAD = "M 740 562 L 826 526 L 932 480";
+  // Meter hub (740,562) -> Ground conduit corner (740,650) -> (852,686) -> Transformer (1082,580)
+  const PATH_HUB_TO_GRID = "M 740 578 L 740 650 L 852 686 L 1082 580";
+  // Meter hub (740,562) -> Alcove battery (462,520)
+  const PATH_HUB_TO_BAT = "M 730 562 L 575 595 L 462 520";
+  // Meter hub (740,562) -> Alcove deferred loads (392,472)
+  const PATH_HUB_TO_JOBS = "M 730 562 L 575 595 L 392 472";
+
+  const focusSummary = (() => {
+    if (!focus) return null;
+    if (focus === "solar") return pv > 0.05 ? `Solar is generating ${num(pv, 1)} kW (${exp > 0.05 ? `${num(exp, 1)} kW exported to grid` : "used on site"}).` : "No solar generation at this hour.";
+    if (focus === "load") return `House base load is ${num(base, 1)} kW${jobs > 0.05 ? ` plus ${num(jobs, 1)} kW deferred appliances` : ""}.`;
+    if (focus === "jobs") return jobs > 0.05 ? `Deferred appliances running at ${num(jobs, 1)} kW.` : "Deferred appliances are idle at this hour.";
+    if (focus === "battery") return batCap > 0 ? `Battery at ${batPct}% (${num(soc, 1)} kWh)${chg > 0.05 ? `, charging ${num(chg, 1)} kW` : dis > 0.05 ? `, discharging ${num(dis, 1)} kW` : ", standby"}.` : "No battery configured for this site.";
+    return exp > 0.05 ? `Exporting ${num(exp, 1)} kW from solar out to the utility grid.` : imp > 0.05 ? `Importing ${num(imp, 1)} kW from the utility grid to the house.` : "No grid import or export at this hour.";
+  })();
 
   return (
     <div className="ss-home-shell">
@@ -154,6 +234,7 @@ export function Home() {
           onRetry={retryPreview}
         />
       )}
+
       <section className="ss-home-hero" aria-label="Home energy overview">
         {/* Top Site Title & Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -163,7 +244,7 @@ export function Home() {
               {statusText}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {sites.state === "ready" && sites.data.length > 1 && (
               <select
                 aria-label="Switch active site"
@@ -184,85 +265,202 @@ export function Home() {
           </div>
         </div>
 
-        {/* 3D Isometric House with Live Vertical Architectural Callouts */}
+        {/* Interactive 3D House + Grid with Live Moving Electricity Pulses */}
         <div className="ss-home-canvas">
           <img
             src="/solar-home.jpg"
-            alt="Isometric rooftop solar building showing solar array, home battery, wall charger, interior loads, and grid connection"
+            alt="Isometric rooftop solar building connected to a utility grid transformer and pole, showing solar panels, battery, wall charger, and interior loads"
             className="ss-home-img"
-            width={1408}
-            height={792}
+            width={1344}
+            height={756}
             fetchPriority="high"
           />
 
-          {/* Top Callouts (aligned to exact parts of the 3D render) */}
+          {/* Live animated electricity conduits */}
+          {plan && (
+            <svg viewBox="0 0 1344 756" className="ss-home-flow-svg" aria-hidden="true">
+              {/* Subtle clickable hit targets on house & grid parts */}
+              <circle cx="715" cy="230" r="75" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("solar")} />
+              <circle cx="932" cy="480" r="65" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("load")} />
+              <circle cx="462" cy="520" r="55" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("battery")} />
+              <circle cx="392" cy="472" r="45" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("jobs")} />
+              <circle cx="1125" cy="555" r="85" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("grid")} />
+
+              {/* 1. Solar Roof -> Wall Meter Hub */}
+              {pv > 0.05 && (
+                <EnergyPath
+                  d={PATH_SOLAR_TO_HUB}
+                  color="#ff9c5f"
+                  kw={pv}
+                  dimmed={isDimmed("solar", "load") && isDimmed("solar", "grid")}
+                />
+              )}
+
+              {/* 2. Meter Hub -> House Windows (Site Load) */}
+              {load > 0.05 && (
+                <EnergyPath
+                  d={PATH_HUB_TO_LOAD}
+                  color={pv > 0.05 || dis > 0.05 ? "#00cec8" : "#eb4203"}
+                  kw={load}
+                  dimmed={isDimmed("load", "solar")}
+                />
+              )}
+
+              {/* 3. Meter Hub <-> Utility Grid Transformer/Pole */}
+              {exp > 0.05 && (
+                <EnergyPath
+                  d={PATH_HUB_TO_GRID}
+                  color="#00cec8"
+                  kw={exp}
+                  dimmed={isDimmed("grid", "solar")}
+                />
+              )}
+              {imp > 0.05 && (
+                <EnergyPath
+                  d={PATH_HUB_TO_GRID}
+                  color="#eb4203"
+                  kw={imp}
+                  reverse
+                  dimmed={isDimmed("grid", "load")}
+                />
+              )}
+
+              {/* 4. Meter Hub <-> Battery */}
+              {chg > 0.05 && (
+                <EnergyPath d={PATH_HUB_TO_BAT} color="#00cec8" kw={chg} dimmed={isDimmed("battery", "solar")} />
+              )}
+              {dis > 0.05 && (
+                <EnergyPath d={PATH_HUB_TO_BAT} color="#00cec8" kw={dis} reverse dimmed={isDimmed("battery", "load")} />
+              )}
+
+              {/* 5. Meter Hub -> Deferred Appliances */}
+              {jobs > 0.05 && (
+                <EnergyPath d={PATH_HUB_TO_JOBS} color="#ff9c5f" kw={jobs} dimmed={isDimmed("jobs", "solar")} />
+              )}
+            </svg>
+          )}
+
+          {/* Top Callouts (clickable to isolate flow) */}
           <Callout
-            xPct={27.4}
-            yPct={59}
+            id="jobs"
+            xPct={29.2}
+            yPct={60}
             direction="down"
             dotColor="#ff9c5f"
             value={jobs > 0.05 ? `${num(jobs, 1)} kW` : "Idle"}
             label="Deferred Loads"
+            active={focus === "jobs"}
+            dimmed={Boolean(focus && focus !== "jobs")}
+            onSelect={toggleFocus}
           />
           <Callout
-            xPct={53.5}
-            yPct={29}
+            id="solar"
+            xPct={53.2}
+            yPct={28}
             direction="down"
-            dotColor="#eb4203"
+            dotColor="#ff9c5f"
             value={`${num(pv, 1)} kW`}
             label="Solar"
+            active={focus === "solar"}
+            dimmed={Boolean(focus && focus !== "solar")}
+            onSelect={toggleFocus}
           />
           <Callout
-            xPct={69.5}
-            yPct={60}
+            id="load"
+            xPct={69.3}
+            yPct={58}
             direction="down"
             dotColor="#00cec8"
             value={`${num(load, 1)} kW`}
             label="Site Load"
+            active={focus === "load"}
+            dimmed={Boolean(focus && focus !== "load")}
+            onSelect={toggleFocus}
           />
 
           {/* Bottom Callouts */}
           <Callout
+            id="battery"
             xPct={34.4}
-            yPct={69}
+            yPct={68.5}
             direction="up"
             dotColor="#00cec8"
             value={batCap > 0 ? `${num(Math.abs(batKw), 1)} kW · ${batPct}%` : "None"}
             label="Battery"
+            active={focus === "battery"}
+            dimmed={Boolean(focus && focus !== "battery")}
+            onSelect={toggleFocus}
           />
           <Callout
-            xPct={59.5}
-            yPct={86}
+            id="grid"
+            xPct={82.2}
+            yPct={77}
             direction="up"
-            dotColor="#eb4203"
-            value={exp > 0.05 ? `${num(exp, 1)} kW out` : `${num(imp, 1)} kW`}
+            dotColor={exp > 0.05 ? "#00cec8" : "#eb4203"}
+            value={exp > 0.05 ? `${num(exp, 1)} kW out` : `${num(imp, 1)} kW in`}
             label="Grid"
+            active={focus === "grid"}
+            dimmed={Boolean(focus && focus !== "grid")}
+            onSelect={toggleFocus}
           />
         </div>
 
-        {/* Compact mobile readout grid (shown below 640px where callout lines hide) */}
+        {/* Compact mobile readout grid (clickable to filter flow) */}
         <div className="ss-home-mobile-readouts">
-          <div className="ss-flow-tile ss-flow-tile-solar">
+          <button type="button" onClick={() => toggleFocus("solar")} className="ss-flow-tile ss-flow-tile-solar text-left">
             <div className="text-xs font-medium" style={{ color: "var(--ss-solar)" }}>Solar</div>
             <div className="ss-tabular text-base font-bold" style={{ color: "var(--ss-text)" }}>{num(pv, 1)} kW</div>
-          </div>
-          <div className="ss-flow-tile ss-flow-tile-load">
+          </button>
+          <button type="button" onClick={() => toggleFocus("load")} className="ss-flow-tile ss-flow-tile-load text-left">
             <div className="text-xs font-medium" style={{ color: "var(--ss-battery)" }}>Site load</div>
             <div className="ss-tabular text-base font-bold" style={{ color: "var(--ss-text)" }}>{num(load, 1)} kW</div>
-          </div>
-          <div className="ss-flow-tile ss-flow-tile-battery">
+          </button>
+          <button type="button" onClick={() => toggleFocus("battery")} className="ss-flow-tile ss-flow-tile-battery text-left">
             <div className="text-xs font-medium" style={{ color: "var(--ss-text-secondary)" }}>Battery</div>
             <div className="ss-tabular text-base font-bold" style={{ color: "var(--ss-text)" }}>{batCap > 0 ? `${batPct}%` : "None"}</div>
-          </div>
-          <div className="ss-flow-tile ss-flow-tile-grid">
+          </button>
+          <button type="button" onClick={() => toggleFocus("grid")} className="ss-flow-tile ss-flow-tile-grid text-left">
             <div className="text-xs font-medium" style={{ color: "var(--ss-text-secondary)" }}>Grid</div>
-            <div className="ss-tabular text-base font-bold" style={{ color: "var(--ss-text)" }}>{exp > 0.05 ? `${num(exp, 1)} out` : `${num(imp, 1)} kW`}</div>
-          </div>
+            <div className="ss-tabular text-base font-bold" style={{ color: "var(--ss-text)" }}>{exp > 0.05 ? `${num(exp, 1)} out` : `${num(imp, 1)} in`}</div>
+          </button>
         </div>
 
-        {/* Subtle 24-hour time scrubber */}
-        <div className="mx-auto mt-4 flex max-w-xl items-center gap-3">
-          <label htmlFor="ss-home-hour" className="shrink-0 text-xs font-medium" style={{ color: "var(--ss-text-muted)" }}>
+        {/* Flow legend & interactive focus note */}
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs" style={{ color: "var(--ss-text-muted)" }}>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#ff9c5f" }} />Solar power</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#00cec8" }} />Clean load / Grid export</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#eb4203" }} />Grid import</span>
+          {focusSummary && (
+            <span className="font-medium" style={{ color: "var(--ss-text)" }}>
+              {focusSummary}{" "}
+              <button type="button" className="underline" style={{ color: "var(--ss-accent)" }} onClick={() => setFocus(null)}>
+                Reset
+              </button>
+            </span>
+          )}
+        </div>
+
+        {/* 24-hour Timeline Scrubber with Play / Pause button */}
+        <div className="mx-auto mt-3 flex max-w-xl flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => setPlaying((p) => !p)}
+            aria-label={playing ? "Pause timeline" : "Play timeline"}
+            className="ss-btn-primary shrink-0 px-3.5 py-1.5 text-xs"
+          >
+            {playing ? (
+              <>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" /><rect x="14" y="4" width="4" height="16" /></svg>
+                Pause
+              </>
+            ) : (
+              <>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                Play
+              </>
+            )}
+          </button>
+          <label htmlFor="ss-home-hour" className="sr-only">
             Time of day
           </label>
           <input
@@ -273,7 +471,10 @@ export function Home() {
             max={23}
             step={1}
             value={selectedHour}
-            onChange={(e) => setSelectedHour(Number(e.target.value))}
+            onChange={(e) => {
+              setPlaying(false);
+              setSelectedHour(Number(e.target.value));
+            }}
             className="ss-range flex-1"
           />
           <span className="ss-tabular w-12 shrink-0 text-right text-xs font-semibold" style={{ color: "var(--ss-accent)" }}>
@@ -282,7 +483,7 @@ export function Home() {
         </div>
       </section>
 
-      {/* Clean Navigation List Rows (matching reference pattern) */}
+      {/* Clean Navigation List Rows */}
       <nav className="ss-home-menu" aria-label="Quick links">
         <Link to="/tomorrow" className="ss-home-row">
           <RowIcon bg="#fff2e8" color="#eb4203">
