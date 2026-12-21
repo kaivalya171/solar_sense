@@ -1,4 +1,9 @@
-"""Bedrock model factory and language-model availability (Requirement 14.4)."""
+"""Language-model factory and availability (Requirement 14.4).
+
+LLM_PROVIDER selects the provider: "bedrock" (default; Claude on Amazon Bedrock via the Lambda role
+or local AWS credentials) or "gemini" (Google Gemini with GEMINI_API_KEY). Everything above this
+module (agents, tools, Number_Guard, evals) is provider-independent.
+"""
 
 from __future__ import annotations
 
@@ -23,7 +28,31 @@ def bedrock_model(purpose: str = "default", temperature: float = 0.2) -> Model:
                         max_tokens=2000)
 
 
+def gemini_model(purpose: str = "default", temperature: float = 0.2) -> Model:
+    """Primary Gemini model with fallbacks: Strands' FallbackStrategy moves to the next model when one fails."""
+    from strands.models import FallbackStrategy, ModelRouter, RoutingCandidate
+    from strands.models.gemini import GeminiModel
+
+    s = get_settings()
+    ids = [s.gemini_model_id, *[m.strip() for m in s.gemini_fallback_model_ids.split(",") if m.strip()]]
+    models = [GeminiModel(client_args={"api_key": s.gemini_api_key.get_secret_value()}, model_id=mid,
+                          params={"temperature": temperature, "max_output_tokens": 4000}) for mid in ids]
+    if len(models) == 1:
+        return models[0]
+    return ModelRouter([RoutingCandidate(m, name=mid) for m, mid in zip(models, ids, strict=True)],
+                       strategy=FallbackStrategy())
+
+
+def make_model(purpose: str = "default", temperature: float = 0.2) -> Model:
+    if get_settings().llm_provider == "gemini":
+        return gemini_model(purpose, temperature)
+    return bedrock_model(purpose, temperature)
+
+
 def _credentials_available() -> bool:
+    s = get_settings()
+    if s.llm_provider == "gemini":
+        return bool(s.gemini_api_key.get_secret_value())
     try:
         import boto3
 
@@ -33,7 +62,7 @@ def _credentials_available() -> bool:
 
 
 def llm_available() -> bool:
-    """False when disabled by configuration or when no AWS credentials can be resolved (cached 60 s)."""
+    """False when disabled by configuration or when the provider has no credentials (cached 60 s)."""
     global _probe_cache
     if get_settings().llm_disabled:
         return False

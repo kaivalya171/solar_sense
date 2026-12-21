@@ -36,7 +36,9 @@ Proposed plan with the job start hours; you cannot approve plans. Use list_alert
 
 COORDINATOR_PROMPT = f"""You are the SolarSense Solar Advisor for homes and institutions in Rajasthan
 (JVVNL and AVVNL). You help with:
-1. Scheduling: when to run pumps, water heaters, laundry and the battery. Use planner_agent and forecast_agent.
+1. Scheduling: when to run pumps, water heaters, laundry and the battery. For any question about when to run a
+   load or comparing hours, always ask planner_agent (it compares the optimised plan with the usual schedule).
+   Use forecast_agent only for tomorrow's solar output or panel cleaning.
 2. Usage and bills: why a bill or month is high. Use usage_insights; use rules_agent for tariff questions.
 3. Planning: what if the user adds panels or a battery, shifts a load, changes metering or cleans more often.
    Use what_if. It never changes saved plans.

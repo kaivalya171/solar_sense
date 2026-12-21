@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.agents.coordinator import SessionMemory
-from app.agents.model import bedrock_model, llm_available
+from app.agents.model import llm_available, make_model
 from app.api import (
     routes_assumptions,
     routes_bill,
@@ -57,7 +57,7 @@ def create_app(*, profile_store: ProfileStore | None = None, plan_store: PlanSto
     )
     install_error_handlers(app)
     app.state.settings = settings
-    app.state.model_factory = bedrock_model
+    app.state.model_factory = make_model
     app.state.llm_available = llm_available
     app.state.sessions = SessionMemory()
     app.state.registry = SiteRegistry(settings.data_dir, profile_store or _default_profile_store(settings))

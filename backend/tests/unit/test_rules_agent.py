@@ -47,7 +47,7 @@ def test_endpoint(app, client):
 
 @pytest.mark.integration
 def test_bedrock_explanation_passes_guard(rules_json):
-    from app.agents.model import bedrock_model
+    from app.agents.model import make_model
 
-    out = explain_rules(bedrock_model("rules"), rules_json)
+    out = explain_rules(make_model("rules"), rules_json)
     assert out.status in ("ok", "rewritten") and out.text

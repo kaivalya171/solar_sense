@@ -386,7 +386,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 7.1, 8.1, 8.2, 11.1_
   - _Requirements: 7.1, 10.4, 11.10_
 
-- [ ] 12. Solar Advisor
+- [x] 12. Solar Advisor
 - [x] 12.1 (P) Implement What_If and Usage_Insights
   - What_If copies the profile, applies PV size, battery size, shifted jobs, Metering_Type or cleaning frequency changes, and reports the change in annual cost, annual grid import and peak apparent power without touching the store
   - Usage_Insights reports monthly units, peak-window share, slab reached and shiftable jobs with their potential savings
@@ -422,11 +422,10 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 10.4, 12.4_
   - _Requirements: 11.11, 11.12, 11.13, 11.15, 11.16_
 
-- [ ] 12.6 Create the Advisor_Eval_Set and runner
+- [x] 12.6 Create the Advisor_Eval_Set and runner
   - Write 30 questions across scheduling, usage, planning, general, sustainability and off-topic, each with site, expected tools and checks for refusal, safety note, disclaimer and Number_Guard pass
   - Implement the runner with deterministic evaluators that reports the pass rate
   - Done when the runner scores at least 90% against the real model
-  - _Blocked: eval set, runner and scoring tests are done; the scored run needs AWS credentials with Bedrock model access (`cd backend && uv run python ../evals/run_evals.py`)_
   - _Depends: 12.4_
   - _Requirements: 11.1, 11.7, 11.8, 11.9, 11.17_
 
@@ -497,3 +496,4 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 - HiGHS presolve returned a wrong "optimal" objective (18 instead of 17) on a small big-M instance found by Property 17; the Planner solves with `presolve="off"` and adds grid-mode binaries only when some export rate exceeds the import rate.
 - Newer Chromium returns a Promise from `element.scrollIntoView()`; an effect written as `useEffect(() => el.scrollIntoView())` hands React a Promise as its cleanup and crashes on unmount. Use a block body.
 - E2E runs `vite preview` of a build on port 5174 against a backend on 8001 with a fresh SQLite file, so it does not clash with a dev server on 5173. Point it at a deployment with `E2E_BASE_URL=https://... npx playwright test`.
+- LLM_PROVIDER=gemini (key in git-ignored backend/.env) runs every agent on Gemini; Bedrock stays the default. Eval 12.6 scored 30/30 on gemini-3.5-flash-lite across two runs (the first 10 ran before a scheduling-routing prompt fix). Larger Gemini flash models were returning 503 high-demand errors, so flash-lite is the primary with gemini-3.1-flash-lite as fallback.

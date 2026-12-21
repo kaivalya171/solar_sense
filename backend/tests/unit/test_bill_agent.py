@@ -75,7 +75,7 @@ def test_endpoint_errors(scripted_app):
 @pytest.mark.integration
 @pytest.mark.parametrize("name", sorted(EXPECTED))
 def test_bedrock_extracts_every_field(name):
-    from app.agents.model import bedrock_model
+    from app.agents.model import make_model
 
-    out = extract_bill((BILLS / name).read_bytes(), bedrock_model("bill", temperature=0.0))
+    out = extract_bill((BILLS / name).read_bytes(), make_model("bill", temperature=0.0))
     assert out.model_dump() == EXPECTED[name]
