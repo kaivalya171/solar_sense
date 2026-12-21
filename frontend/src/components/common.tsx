@@ -21,12 +21,30 @@ export function Card({ title, children, className = "" }: { title?: string; chil
   );
 }
 
-export function Stat({ label, value, note }: { label: string; value: ReactNode; note?: ReactNode }) {
+export type StatTone = "solar" | "battery" | "load" | "danger" | "neutral";
+
+export function Stat({ label, value, note, tone = "neutral" }: {
+  label: string;
+  value: ReactNode;
+  note?: ReactNode;
+  tone?: StatTone;
+}) {
+  const toneClass = tone === "neutral" ? "" : `ss-stat-${tone}`;
   return (
-    <div className="ss-stat">
+    <div className={`ss-stat ${toneClass}`}>
       <div className="ss-stat-label">{label}</div>
       <div className="ss-stat-value">{value}</div>
       {note && <div className="ss-stat-note">{note}</div>}
+    </div>
+  );
+}
+
+export function LoadingCard() {
+  return (
+    <div className="ss-card space-y-3" aria-busy="true" aria-live="polite">
+      <div className="ss-skeleton h-4 w-36" />
+      <div className="ss-skeleton h-20 w-full" />
+      <span className="sr-only">Loading…</span>
     </div>
   );
 }
@@ -40,8 +58,10 @@ export function Loaded<T>({ data, action, retry, children }: {
 }) {
   if (data.state === "loading") {
     return (
-      <div className="ss-card text-sm" style={{ color: "var(--ss-text-muted)" }}>
-        Loading…
+      <div className="ss-card space-y-3" aria-busy="true">
+        <div className="ss-skeleton h-4 w-32" />
+        <div className="ss-skeleton h-16 w-full" />
+        <p className="text-xs" style={{ color: "var(--ss-text-muted)" }}>Loading…</p>
       </div>
     );
   }
@@ -59,9 +79,9 @@ export function AssumptionLabel({ title = "Assumption: value not yet verified ag
 
 export function VerifiedBadge({ verified }: { verified: boolean }) {
   return verified ? (
-    <span className="ss-badge ss-badge-success">Verified</span>
+    <span className="ss-badge ss-badge-success"><span aria-hidden="true">✓</span><span>Verified</span></span>
   ) : (
-    <span className="ss-badge ss-badge-warning">Unverified</span>
+    <span className="ss-badge ss-badge-warning"><span aria-hidden="true">⚠</span><span>Unverified</span></span>
   );
 }
 

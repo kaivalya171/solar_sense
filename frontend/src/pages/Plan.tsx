@@ -5,17 +5,18 @@ import { useApi } from "../api/useApi";
 import { AlertsPanel } from "../components/AlertsPanel";
 import { JobTimeline, PlanStack } from "../components/charts/Charts";
 import { Card, Loaded, PageHeader, Stat } from "../components/common";
+import { EnergyFlow } from "../components/EnergyFlow";
 import { ErrorBanner } from "../components/ErrorBanner";
 import { hour, inr, kwh, num } from "../lib/format";
 import { useSite } from "../state/SiteContext";
 
 type Preview = PlanResult | Infeasible;
 
-const STATE_STYLE: Record<StoredPlan["state"], string> = {
-  Proposed: "bg-amber-100 text-amber-900",
-  Approved: "bg-emerald-100 text-emerald-900",
-  Rejected: "bg-slate-200 text-slate-700",
-  Superseded: "bg-slate-100 text-slate-500",
+const STATE_BADGE: Record<StoredPlan["state"], string> = {
+  Proposed: "ss-badge-warning",
+  Approved: "ss-badge-success",
+  Rejected: "ss-badge-neutral",
+  Superseded: "ss-badge-neutral",
 };
 
 export function PlanPage() {
@@ -49,30 +50,65 @@ export function PlanPage() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Plan" subtitle="Tomorrow's schedule for pumps, heaters, laundry and the battery. The optimiser keeps apparent power under the contract demand and prices battery wear. Nothing changes until you approve." />
+      <PageHeader
+        title="Plan"
+        subtitle="Tomorrow's schedule for pumps, heaters, laundry and the battery. The optimiser keeps apparent power under the contract demand and prices battery wear. Nothing changes until you approve."
+      />
 
       <Card title="What-if controls">
-        <div className="flex flex-wrap items-end gap-6 text-sm">
+        <div className="flex flex-col gap-5 text-sm lg:flex-row lg:items-end lg:justify-between">
           {battery && (
-            <label className="block">
-              <span className="font-medium">Battery pack cost: {inr(packCost ?? battery.pack_cost_inr)}</span>
-              <input aria-label="Battery pack cost" type="range" min={50000} max={2000000} step={10000} className="mt-1 block w-72"
-                value={packCost ?? battery.pack_cost_inr} onChange={(e) => setPackCost(Number(e.target.value))} />
+            <label className="block flex-1">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium" style={{ color: "var(--ss-text)" }}>Battery pack cost: {inr(packCost ?? battery.pack_cost_inr)}</span>
+                <span className="text-xs" style={{ color: "var(--ss-text-muted)" }}>Adjust to test wear-cost cycling</span>
+              </div>
+              <input
+                aria-label="Battery pack cost"
+                type="range"
+                min={50000}
+                max={2000000}
+                step={10000}
+                className="ss-range mt-2 block w-full lg:max-w-md"
+                value={packCost ?? battery.pack_cost_inr}
+                onChange={(e) => setPackCost(Number(e.target.value))}
+              />
             </label>
           )}
-          <fieldset>
-            <legend className="font-medium">Metering type</legend>
-            <div className="mt-1 flex gap-1" role="radiogroup" aria-label="Metering type">
-              {(["net", "gross", "net_billing"] as const).map((m) => (
-                <button key={m} type="button" role="radio" aria-checked={(metering ?? currentMetering) === m} onClick={() => setMetering(m)}
-                  className={`rounded px-3 py-1 ${(metering ?? currentMetering) === m ? "bg-amber-600 text-white" : "bg-slate-100"}`}>
-                  {m.replace("_", " ")}
-                </button>
-              ))}
+          <fieldset className="shrink-0">
+            <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-text-muted)" }}>
+              Metering type
+            </legend>
+            <div
+              className="inline-flex flex-wrap gap-1 rounded-xl border p-1"
+              style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
+              role="radiogroup"
+              aria-label="Metering type"
+            >
+              {(["net", "gross", "net_billing"] as const).map((m) => {
+                const selected = (metering ?? currentMetering) === m;
+                return (
+                  <button
+                    key={m}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    onClick={() => setMetering(m)}
+                    className="rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition"
+                    style={selected
+                      ? { background: "var(--ss-solar)", color: "var(--ss-solar-ink)" }
+                      : { color: "var(--ss-text-secondary)", background: "transparent" }}
+                  >
+                    {m.replace("_", " ")}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
           {(packCost !== null || metering !== null) && (
-            <button type="button" className="text-sky-700 underline" onClick={() => { setPackCost(null); setMetering(null); }}>Reset</button>
+            <button type="button" className="ss-btn-ghost shrink-0" onClick={() => { setPackCost(null); setMetering(null); }}>
+              Reset
+            </button>
           )}
         </div>
       </Card>
@@ -80,21 +116,47 @@ export function PlanPage() {
       <Loaded data={preview} action="Planning tomorrow" retry={retryPreview}>
         {(p) =>
           !p.feasible ? (
-            <div role="alert" className="rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900">{p.message}</div>
+            <div
+              role="alert"
+              className="rounded-xl border px-4 py-3 text-sm"
+              style={{ background: "var(--ss-danger-soft)", borderColor: "var(--ss-danger-border)", color: "var(--ss-danger)" }}
+            >
+              {p.message}
+            </div>
           ) : (
             <>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
-                <Stat label="Plan cost tomorrow" value={inr(p.plan_cost_inr)} note={`usual schedule ${inr(p.baseline_cost_inr)}`} />
-                <Stat label="Saved vs usual" value={inr(p.baseline_cost_inr - p.plan_cost_inr)} />
-                <Stat label="Peak apparent power" value={`${num(Math.max(...p.hourly.apparent_kva))} kVA`} note={`contract demand ${num(p.contract_demand_kva)} kVA`} />
-                <Stat label="Battery discharged" value={kwh(p.hourly.discharge_kwh.reduce((a, b) => a + b, 0))}
-                  note={p.wear_cost_inr_per_kwh !== null ? `wear cost ₹${p.wear_cost_inr_per_kwh.toFixed(2)}/kWh` : "no battery"} />
+              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                <Stat label="Plan cost tomorrow" tone="load" value={inr(p.plan_cost_inr)} note={`usual schedule ${inr(p.baseline_cost_inr)}`} />
+                <Stat
+                  label="Saved vs usual"
+                  tone="battery"
+                  value={
+                    <span style={{ color: p.baseline_cost_inr - p.plan_cost_inr >= 0 ? "var(--ss-battery)" : "var(--ss-danger)" }}>
+                      {inr(p.baseline_cost_inr - p.plan_cost_inr)}
+                    </span>
+                  }
+                />
+                <Stat
+                  label="Peak apparent power"
+                  tone={Math.max(...p.hourly.apparent_kva) >= p.contract_demand_kva * 0.9 ? "danger" : "neutral"}
+                  value={`${num(Math.max(...p.hourly.apparent_kva))} kVA`}
+                  note={`contract demand ${num(p.contract_demand_kva)} kVA`}
+                />
+                <Stat
+                  label="Battery discharged"
+                  tone="solar"
+                  value={kwh(p.hourly.discharge_kwh.reduce((a, b) => a + b, 0))}
+                  note={p.wear_cost_inr_per_kwh !== null ? `wear cost ₹${p.wear_cost_inr_per_kwh.toFixed(2)}/kWh` : "no battery"}
+                />
               </div>
+
               {ref && (packCost !== null || metering !== null) && (
-                <p className="text-sm text-slate-700" data-testid="cost-change">
-                  Change in plan cost vs current settings: <strong>{inr(p.plan_cost_inr - ref.plan_cost_inr)}</strong>
+                <p className="text-sm" style={{ color: "var(--ss-text-secondary)" }} data-testid="cost-change">
+                  Change in plan cost vs current settings: <strong style={{ color: "var(--ss-text)" }}>{inr(p.plan_cost_inr - ref.plan_cost_inr)}</strong>
                 </p>
               )}
+
+              <EnergyFlow hourly={p.hourly} contractDemand={p.contract_demand_kva} />
               <Card title="Hourly plan"><PlanStack hourly={p.hourly} contractDemand={p.contract_demand_kva} /></Card>
               <Card title="Job timeline"><JobTimeline jobs={p.jobs} starts={p.job_starts} /></Card>
             </>
@@ -106,30 +168,54 @@ export function PlanPage() {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card title="Plans for tomorrow">
-          <button type="button" disabled={busy} className="mb-3 rounded bg-amber-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
-            onClick={() => act("Creating the plan", () => api.post<StoredPlan>("/plans", { site_id: siteId }))}>
+          <button
+            type="button"
+            disabled={busy}
+            className="ss-btn-primary mb-3"
+            onClick={() => act("Creating the plan", () => api.post<StoredPlan>("/plans", { site_id: siteId }))}
+          >
             Create plan
           </button>
           <Loaded data={plans} action="Loading plans" retry={retryPlans}>
             {(list) => (
-              <ul className="space-y-2">
-                {list.length === 0 && <li className="text-sm text-slate-500">No plans yet.</li>}
+              <ul className="space-y-2.5">
+                {list.length === 0 && (
+                  <li className="ss-empty">
+                    No plans yet. Click <strong>Create plan</strong> above to snapshot tomorrow&apos;s schedule for review.
+                  </li>
+                )}
                 {[...list].reverse().map((pl) => (
-                  <li key={pl.plan_id} className="rounded border border-slate-200 p-3 text-sm">
+                  <li
+                    key={pl.plan_id}
+                    className="rounded-xl border p-3.5 text-sm"
+                    style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
+                  >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium">v{pl.version} · {pl.origin}</span>
-                      <span className={`rounded px-2 py-0.5 text-xs font-semibold ${STATE_STYLE[pl.state]}`}>{pl.state}</span>
+                      <span className="font-semibold" style={{ color: "var(--ss-text)" }}>v{pl.version} · {pl.origin}</span>
+                      <span className={`ss-badge ${STATE_BADGE[pl.state]}`}>{pl.state}</span>
                     </div>
-                    <div className="mt-1 text-xs text-slate-600">{pl.reason}</div>
-                    <div className="mt-1 text-xs text-slate-600">
+                    <div className="mt-1 text-xs" style={{ color: "var(--ss-text-muted)" }}>{pl.reason}</div>
+                    <div className="ss-tabular mt-1.5 text-xs" style={{ color: "var(--ss-text-secondary)" }}>
                       {Object.entries(pl.job_starts).map(([j, s]) => `${j.replaceAll("_", " ")} ${hour(s)}`).join(" · ")} · {inr(pl.plan_cost_inr)}
                     </div>
                     {pl.state === "Proposed" && (
-                      <div className="mt-2 flex gap-2">
-                        <button type="button" disabled={busy} className="rounded bg-emerald-600 px-3 py-1 text-xs font-semibold text-white"
-                          onClick={() => act("Approving the plan", () => api.post(`/plans/${encodeURIComponent(pl.plan_id)}/approve`))}>Approve</button>
-                        <button type="button" disabled={busy} className="rounded bg-slate-200 px-3 py-1 text-xs font-semibold"
-                          onClick={() => act("Rejecting the plan", () => api.post(`/plans/${encodeURIComponent(pl.plan_id)}/reject`))}>Reject</button>
+                      <div className="mt-2.5 flex gap-2">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="ss-btn-success"
+                          onClick={() => act("Approving the plan", () => api.post(`/plans/${encodeURIComponent(pl.plan_id)}/approve`))}
+                        >
+                          Approve
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          className="ss-btn-ghost"
+                          onClick={() => act("Rejecting the plan", () => api.post(`/plans/${encodeURIComponent(pl.plan_id)}/reject`))}
+                        >
+                          Reject
+                        </button>
                       </div>
                     )}
                   </li>
@@ -140,18 +226,41 @@ export function PlanPage() {
         </Card>
 
         <Card title="Alerts">
-          <div className="mb-3 rounded border border-dashed border-slate-300 p-3 text-sm">
-            <div className="mb-2 font-medium">Demo: Inject cloud</div>
-            <div className="flex flex-wrap items-end gap-3">
-              <label>From <input aria-label="Cloud from hour" className="w-14 rounded border px-1" type="number" min={0} max={23} value={cloud.from} onChange={(e) => setCloud({ ...cloud, from: Number(e.target.value) })} /></label>
-              <label>to <input aria-label="Cloud to hour" className="w-14 rounded border px-1" type="number" min={0} max={23} value={cloud.to} onChange={(e) => setCloud({ ...cloud, to: Number(e.target.value) })} /></label>
-              <label>cut <input aria-label="Cloud fraction" className="w-16 rounded border px-1" type="number" min={0.05} max={1} step={0.05} value={cloud.fraction} onChange={(e) => setCloud({ ...cloud, fraction: Number(e.target.value) })} /></label>
-              <label>now <input aria-label="Current hour" className="w-14 rounded border px-1" type="number" min={0} max={22} value={cloud.now} onChange={(e) => setCloud({ ...cloud, now: Number(e.target.value) })} /></label>
-              <button type="button" disabled={busy} className="rounded bg-slate-800 px-3 py-1 font-semibold text-white"
+          <div
+            className="mb-3 rounded-xl border border-dashed p-3 text-sm"
+            style={{ borderColor: "var(--ss-border-strong)", background: "var(--ss-surface-muted)" }}
+          >
+            <div className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-text-secondary)" }}>
+              Demo: Inject cloud
+            </div>
+            <div className="flex flex-wrap items-end gap-3 text-xs">
+              <label>
+                <span className="block" style={{ color: "var(--ss-text-muted)" }}>From</span>
+                <input aria-label="Cloud from hour" className="ss-input mt-0.5 w-16" type="number" min={0} max={23} value={cloud.from} onChange={(e) => setCloud({ ...cloud, from: Number(e.target.value) })} />
+              </label>
+              <label>
+                <span className="block" style={{ color: "var(--ss-text-muted)" }}>to</span>
+                <input aria-label="Cloud to hour" className="ss-input mt-0.5 w-16" type="number" min={0} max={23} value={cloud.to} onChange={(e) => setCloud({ ...cloud, to: Number(e.target.value) })} />
+              </label>
+              <label>
+                <span className="block" style={{ color: "var(--ss-text-muted)" }}>cut</span>
+                <input aria-label="Cloud fraction" className="ss-input mt-0.5 w-16" type="number" min={0.05} max={1} step={0.05} value={cloud.fraction} onChange={(e) => setCloud({ ...cloud, fraction: Number(e.target.value) })} />
+              </label>
+              <label>
+                <span className="block" style={{ color: "var(--ss-text-muted)" }}>now</span>
+                <input aria-label="Current hour" className="ss-input mt-0.5 w-16" type="number" min={0} max={22} value={cloud.now} onChange={(e) => setCloud({ ...cloud, now: Number(e.target.value) })} />
+              </label>
+              <button
+                type="button"
+                disabled={busy}
+                className="ss-btn-ghost"
                 onClick={() => act("Injecting cloud", () => api.post("/demo/inject-cloud", {
-                  site_id: siteId, fraction: cloud.fraction, now_hour: cloud.now,
+                  site_id: siteId,
+                  fraction: cloud.fraction,
+                  now_hour: cloud.now,
                   hours: Array.from({ length: Math.max(cloud.to - cloud.from + 1, 1) }, (_, i) => cloud.from + i),
-                }))}>
+                }))}
+              >
                 Inject cloud
               </button>
             </div>

@@ -50,21 +50,6 @@ export function Header({ status }: { status: Loadable<Status> }) {
           <span className="ss-brand-mark"><SunMark /></span>
           <span>SolarSense</span>
         </NavLink>
-
-        <div className="ss-mobile-controls flex items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="ss-theme-btn"
-            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-          >
-            {theme === "dark" ? "Light" : "Dark"}
-          </button>
-          <div className="ss-status-chip" data-testid="service-status">
-            <span className="inline-block h-2 w-2 rounded-full" style={{ background: dotColor }} aria-hidden />
-            <span className="ss-status-label">{text}</span>
-          </div>
-        </div>
       </div>
 
       <div className="ss-site-pill">
@@ -90,15 +75,15 @@ export function Header({ status }: { status: Loadable<Status> }) {
         <button
           type="button"
           onClick={toggleTheme}
-          className="ss-theme-btn w-full justify-between px-3 py-2"
+          className="ss-theme-btn ss-theme-toggle"
           aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
         >
-          <span>Theme</span>
+          <span className="ss-theme-label">Theme</span>
           <span style={{ color: "var(--ss-solar)" }}>{theme === "dark" ? "Obsidian" : "Sandstone"}</span>
         </button>
-        <div className="ss-status-chip w-full justify-start px-3 py-2">
+        <div className="ss-status-chip ss-status-footer" data-testid="service-status">
           <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: dotColor }} aria-hidden />
-          <span className="truncate">{text}</span>
+          <span className="ss-status-label">{text}</span>
         </div>
       </div>
     </header>
