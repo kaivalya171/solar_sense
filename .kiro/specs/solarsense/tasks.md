@@ -57,7 +57,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 2.1_
   - _Requirements: 1.1, 1.3, 1.4, 2.3, 2.4, 2.6_
 
-- [ ] 2.3 (P) Create the Tariff_Book with citations
+- [x] 2.3 (P) Create the Tariff_Book with citations
   - Implement the Tariff_Book schema, loader (unique rule ids, valid citation references) and canonical dumper
   - Write the Rajasthan tariff file with domestic and non-domestic categories for JVVNL and AVVNL: fixed charge, telescopic slabs, ToD windows, demand charge and excess-demand penalty, export rules for net, gross and net billing, and duty; every value gets a Citation, placeholders are marked `verified: false`
   - Extend the assumptions endpoint to list every unverified Tariff_Rule
@@ -65,7 +65,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: TariffBook_
   - _Requirements: 3.4, 4.2, 12.7_
 
-- [ ]* 2.4 Write property test for the Tariff_Book round trip
+- [x]* 2.4 Write property test for the Tariff_Book round trip
   - **Property 6: Tariff_Book round trip**
   - **Validates: Requirements 3.4, 4.2**
   - _Depends: 2.3_

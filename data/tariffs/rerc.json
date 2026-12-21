@@ -1,0 +1,172 @@
+{
+  "version": "2024-25-draft-1",
+  "order": {
+    "document": "RERC Tariff Order FY 2024-25 for JVVNL, AVVNL and JdVVNL",
+    "clause": "Retail supply tariff schedule",
+    "page": null,
+    "quote": "PLACEHOLDER: values entered from memory; confirm each against the published order.",
+    "verified": false,
+    "url": "https://rerc.rajasthan.gov.in/"
+  },
+  "categories": [
+    {
+      "code": "DS",
+      "name": "Domestic Service",
+      "discoms": ["JVVNL", "AVVNL"],
+      "applies_when": {"categories": ["DS"]},
+      "rules": [
+        {
+          "rule_id": "DS-FIXED",
+          "kind": "fixed",
+          "description": "Fixed charge per kW of sanctioned load per month",
+          "body": {"basis": "per_kw", "rate_inr": 100.0},
+          "citation": {"document": "RERC Tariff Order FY 2024-25", "clause": "Schedule DS, fixed charges", "page": null, "quote": "PLACEHOLDER: fixed charge for domestic consumers", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-ENERGY",
+          "kind": "energy",
+          "description": "Telescopic energy charge slabs (units per month)",
+          "body": [
+            {"from_units": 0, "to_units": 50, "rate_inr_per_kwh": 4.75},
+            {"from_units": 50, "to_units": 150, "rate_inr_per_kwh": 6.50},
+            {"from_units": 150, "to_units": 300, "rate_inr_per_kwh": 7.35},
+            {"from_units": 300, "to_units": 500, "rate_inr_per_kwh": 7.65},
+            {"from_units": 500, "to_units": null, "rate_inr_per_kwh": 7.95}
+          ],
+          "citation": {"document": "RERC Tariff Order FY 2024-25", "clause": "Schedule DS, energy charges", "page": null, "quote": "PLACEHOLDER: domestic energy charge slabs", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-TOD",
+          "kind": "tod",
+          "description": "Time-of-Day: solar-hour rebate and evening peak surcharge on the energy rate",
+          "body": [
+            {"label": "solar", "start_hour": 9, "end_hour": 17, "adjustment_kind": "percent", "adjustment": -20.0},
+            {"label": "peak", "start_hour": 18, "end_hour": 22, "adjustment_kind": "percent", "adjustment": 10.0}
+          ],
+          "citation": {"document": "Electricity (Rights of Consumers) Amendment Rules 2023", "clause": "Rule 8A, Time of Day tariff", "page": null, "quote": "PLACEHOLDER: solar hours at least 20% below normal; peak at least 10% above normal for consumers other than C&I", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-EXPORT-NET",
+          "kind": "export",
+          "description": "Net metering: exports offset imports; monthly surplus settled at the average power purchase cost",
+          "applies_when": {"metering_types": ["net"]},
+          "body": {"metering_type": "net", "export_rate_inr_per_kwh": 3.14, "cap_kind": "pct_of_sanctioned", "cap_value": 100.0},
+          "citation": {"document": "RERC (Connectivity and Net Metering for Rooftop and Small Solar Grid Interactive Systems) Regulations", "clause": "Energy accounting and settlement", "page": null, "quote": "PLACEHOLDER: net metering settlement rate and capacity limit", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-EXPORT-GROSS",
+          "kind": "export",
+          "description": "Gross metering: all solar energy sold at the feed-in rate; all consumption billed",
+          "applies_when": {"metering_types": ["gross"]},
+          "body": {"metering_type": "gross", "export_rate_inr_per_kwh": 3.26, "cap_kind": "pct_of_sanctioned", "cap_value": 100.0},
+          "citation": {"document": "RERC net metering regulations", "clause": "Gross metering arrangement", "page": null, "quote": "PLACEHOLDER: gross metering feed-in rate", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-EXPORT-NETBILL",
+          "kind": "export",
+          "description": "Net billing: imports billed at tariff, exports credited at the export rate",
+          "applies_when": {"metering_types": ["net_billing"]},
+          "body": {"metering_type": "net_billing", "export_rate_inr_per_kwh": 3.14, "cap_kind": "pct_of_sanctioned", "cap_value": 100.0},
+          "citation": {"document": "RERC net metering regulations", "clause": "Net billing arrangement", "page": null, "quote": "PLACEHOLDER: net billing export rate", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-DUTY",
+          "kind": "duty",
+          "description": "Electricity duty per unit billed",
+          "body": {"basis": "per_kwh", "value": 0.40},
+          "citation": {"document": "Rajasthan Electricity (Duty) Act notification", "clause": "Duty rate, domestic", "page": null, "quote": "PLACEHOLDER: electricity duty for domestic consumers", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "DS-CESS",
+          "kind": "other",
+          "description": "Urban cess per unit billed",
+          "body": {"description": "Urban cess", "rate_inr_per_kwh": 0.15},
+          "citation": {"document": "Government of Rajasthan cess notification", "clause": "Urban cess", "page": null, "quote": "PLACEHOLDER: urban cess rate", "verified": false, "url": null}
+        }
+      ]
+    },
+    {
+      "code": "NDS",
+      "name": "Non-Domestic Service (institutions, schools, hostels, hospitals)",
+      "discoms": ["JVVNL", "AVVNL"],
+      "applies_when": {"categories": ["NDS"], "max_sanctioned_kw": 150},
+      "rules": [
+        {
+          "rule_id": "NDS-FIXED",
+          "kind": "fixed",
+          "description": "Meter and service charge per connection per month",
+          "body": {"basis": "per_connection", "rate_inr": 150.0},
+          "citation": {"document": "RERC Tariff Order FY 2024-25", "clause": "Schedule NDS, fixed charges", "page": null, "quote": "PLACEHOLDER: non-domestic fixed charge", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-ENERGY",
+          "kind": "energy",
+          "description": "Telescopic energy charge slabs (units per month)",
+          "body": [
+            {"from_units": 0, "to_units": 100, "rate_inr_per_kwh": 7.65},
+            {"from_units": 100, "to_units": 200, "rate_inr_per_kwh": 8.30},
+            {"from_units": 200, "to_units": 500, "rate_inr_per_kwh": 8.60},
+            {"from_units": 500, "to_units": null, "rate_inr_per_kwh": 8.95}
+          ],
+          "citation": {"document": "RERC Tariff Order FY 2024-25", "clause": "Schedule NDS, energy charges", "page": null, "quote": "PLACEHOLDER: non-domestic energy charge slabs", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-TOD",
+          "kind": "tod",
+          "description": "Time-of-Day for loads of 10 kW and above: solar-hour rebate and evening peak surcharge",
+          "applies_when": {"min_sanctioned_kw": 10},
+          "body": [
+            {"label": "solar", "start_hour": 9, "end_hour": 17, "adjustment_kind": "percent", "adjustment": -20.0},
+            {"label": "peak", "start_hour": 18, "end_hour": 22, "adjustment_kind": "percent", "adjustment": 20.0}
+          ],
+          "citation": {"document": "Electricity (Rights of Consumers) Amendment Rules 2023", "clause": "Rule 8A, Time of Day tariff", "page": null, "quote": "PLACEHOLDER: C&I consumers of 10 kW and above; solar hours at least 20% below normal; peak at least 20% above normal", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-DEMAND",
+          "kind": "demand",
+          "description": "Demand charge per kVA of billing demand; excess over contract demand billed at twice the rate",
+          "body": {"rate_inr_per_kva": 255.0, "billing_floor_pct": 75.0, "excess_tolerance_pct": 5.0, "excess_multiplier": 2.0},
+          "citation": {"document": "RERC Tariff Order FY 2024-25", "clause": "Schedule NDS, demand charge and excess demand", "page": null, "quote": "PLACEHOLDER: billing demand floor, tolerance and excess demand penalty", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-EXPORT-NET",
+          "kind": "export",
+          "description": "Net metering: exports offset imports; monthly surplus settled at the average power purchase cost",
+          "applies_when": {"metering_types": ["net"]},
+          "body": {"metering_type": "net", "export_rate_inr_per_kwh": 3.14, "cap_kind": "pct_of_sanctioned", "cap_value": 100.0},
+          "citation": {"document": "RERC net metering regulations", "clause": "Energy accounting and settlement", "page": null, "quote": "PLACEHOLDER: net metering settlement rate and capacity limit", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-EXPORT-GROSS",
+          "kind": "export",
+          "description": "Gross metering: all solar energy sold at the feed-in rate; all consumption billed",
+          "applies_when": {"metering_types": ["gross"]},
+          "body": {"metering_type": "gross", "export_rate_inr_per_kwh": 3.26, "cap_kind": "pct_of_sanctioned", "cap_value": 100.0},
+          "citation": {"document": "RERC net metering regulations", "clause": "Gross metering arrangement", "page": null, "quote": "PLACEHOLDER: gross metering feed-in rate", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-EXPORT-NETBILL",
+          "kind": "export",
+          "description": "Net billing: imports billed at tariff, exports credited at the export rate",
+          "applies_when": {"metering_types": ["net_billing"]},
+          "body": {"metering_type": "net_billing", "export_rate_inr_per_kwh": 3.14, "cap_kind": "pct_of_sanctioned", "cap_value": 100.0},
+          "citation": {"document": "RERC net metering regulations", "clause": "Net billing arrangement", "page": null, "quote": "PLACEHOLDER: net billing export rate", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-DUTY",
+          "kind": "duty",
+          "description": "Electricity duty per unit billed",
+          "body": {"basis": "per_kwh", "value": 1.00},
+          "citation": {"document": "Rajasthan Electricity (Duty) Act notification", "clause": "Duty rate, non-domestic", "page": null, "quote": "PLACEHOLDER: electricity duty for non-domestic consumers", "verified": false, "url": null}
+        },
+        {
+          "rule_id": "NDS-CESS",
+          "kind": "other",
+          "description": "Urban cess per unit billed",
+          "body": {"description": "Urban cess", "rate_inr_per_kwh": 0.15},
+          "citation": {"document": "Government of Rajasthan cess notification", "clause": "Urban cess", "page": null, "quote": "PLACEHOLDER: urban cess rate", "verified": false, "url": null}
+        }
+      ]
+    }
+  ]
+}
