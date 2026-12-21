@@ -20,6 +20,7 @@ dependencies = [
   "rank-bm25>=0.2.2",
   "boto3>=1.34",
   "strands-agents[gemini]>=1.0",
+  "psycopg[binary,pool]>=3.2",
 ]
 
 [dependency-groups]
@@ -30,6 +31,7 @@ dev = [
   "reportlab>=4.2",
   "pypdf>=4.2",
   "moto[dynamodb,s3,sns]>=5",
+  "pgserver>=0.1.4",
 ]
 
 [tool.uv]

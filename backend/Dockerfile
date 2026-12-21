@@ -1,4 +1,4 @@
-# Lambda container image for the SolarSense API.
+# Container image for the SolarSense API (AWS Lambda via Web Adapter, or Render / Railway / any Docker host).
 # Build context is the repository root (the image needs backend/ and data/):
 #   docker build -f backend/Dockerfile -t solarsense-api .
 FROM public.ecr.aws/docker/library/python:3.12-slim AS build
@@ -23,4 +23,5 @@ COPY --from=build /deps /deps
 WORKDIR /var/task
 COPY backend/app ./app
 COPY data ./data
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Render and Railway set $PORT; Lambda keeps PORT=8000 for the Web Adapter.
+CMD ["sh", "-c", "exec python -m uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers"]

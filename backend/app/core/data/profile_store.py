@@ -80,3 +80,22 @@ class DynamoProfileStore:
             if "LastEvaluatedKey" not in page:
                 return sorted(items)
             kwargs["ExclusiveStartKey"] = page["LastEvaluatedKey"]
+
+
+class PostgresProfileStore:
+    def __init__(self, url: str):
+        from app.core.plans.sql_db import PostgresDb
+
+        self._db = PostgresDb(url)
+        self._db.script("CREATE TABLE IF NOT EXISTS profiles (site_id TEXT PRIMARY KEY, body TEXT NOT NULL)")
+
+    def get(self, site_id: str) -> dict | None:
+        rows = self._db.execute("SELECT body FROM profiles WHERE site_id=?", (site_id,))
+        return json.loads(rows[0][0]) if rows else None
+
+    def put(self, site_id: str, profile: dict) -> None:
+        self._db.execute("INSERT INTO profiles (site_id, body) VALUES (?, ?) "
+                         "ON CONFLICT (site_id) DO UPDATE SET body = excluded.body", (site_id, json.dumps(profile)))
+
+    def list_ids(self) -> list[str]:
+        return [r[0] for r in self._db.execute("SELECT site_id FROM profiles ORDER BY site_id")]

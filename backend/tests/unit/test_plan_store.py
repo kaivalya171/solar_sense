@@ -7,7 +7,7 @@ from moto import mock_aws
 from app.core.models import Alert, PlanHourly
 from app.core.plans.store import Feedback, ForecastOverride, InvalidTransition, PlanDraft
 from app.core.plans.store_dynamo import DynamoPlanStore
-from app.core.plans.store_sqlite import SqlitePlanStore
+from app.core.plans.store_sqlite import PostgresPlanStore, SqlitePlanStore
 
 DAY = date(2024, 5, 21)
 NOW = datetime(2024, 5, 20, 18, 0, tzinfo=UTC)
@@ -21,10 +21,28 @@ def draft(site="ajmer_school", origin="planner"):
                      plan_cost_inr=100.0, baseline_cost_inr=120.0)
 
 
-@pytest.fixture(params=["sqlite", "dynamo"])
+@pytest.fixture(scope="session")
+def pg_uri(tmp_path_factory):
+    pgserver = pytest.importorskip("pgserver")
+    srv = pgserver.get_server(str(tmp_path_factory.mktemp("pg")), cleanup_mode="stop")
+    yield srv.get_uri()
+
+
+@pytest.fixture(params=["sqlite", "dynamo", "postgres"])
 def store(request):
     if request.param == "sqlite":
         yield SqlitePlanStore()
+        return
+    if request.param == "postgres":
+        import psycopg
+
+        uri = request.getfixturevalue("pg_uri")
+        with psycopg.connect(uri, autocommit=True) as c:
+            for t in ("plans", "approved", "alerts", "overrides", "feedback"):
+                c.execute(f"DROP TABLE IF EXISTS {t}")
+        s = PostgresPlanStore(uri)
+        yield s
+        s._db.close()
         return
     with mock_aws():
         boto3.client("dynamodb", region_name="us-east-1").create_table(
@@ -82,3 +100,12 @@ def test_lifecycle_endpoints(client):
     assert client.post("/plans/nope~2024-01-01~v1/approve").status_code == 404
     listed = client.get("/plans", params={"site_id": "ajmer_school"}).json()
     assert [p["state"] for p in listed] == ["Approved", "Rejected"]
+
+
+def test_postgres_profile_store(pg_uri):
+    from app.core.data.profile_store import PostgresProfileStore
+
+    st = PostgresProfileStore(pg_uri)
+    st.put("custom-1", {"a": 1})
+    st.put("custom-1", {"a": 2})
+    assert st.get("custom-1") == {"a": 2} and "custom-1" in st.list_ids() and st.get("nope") is None

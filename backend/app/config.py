@@ -24,7 +24,8 @@ class Settings(BaseSettings):
     gemini_fallback_model_ids: str = "gemini-3.5-flash-lite,gemini-3.1-flash-lite"
     bedrock_model_id: str = "us.anthropic.claude-sonnet-4-5-20250929-v1:0"
     aws_region: str = "us-east-1"
-    table_name: str = ""  # empty -> local SQLite store
+    database_url: str = ""  # Postgres URL (Render, Railway); takes precedence over table_name
+    table_name: str = ""  # DynamoDB table (AWS); empty and no database_url -> local SQLite
     sqlite_path: Path = REPO_ROOT / "backend" / "solarsense.sqlite3"
     sessions_bucket: str = ""  # empty -> in-memory Advisor sessions
     sns_topic_arn: str = ""  # empty -> alerts stored only

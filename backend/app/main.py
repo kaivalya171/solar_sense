@@ -21,25 +21,34 @@ from app.api import (
     routes_tariff,
 )
 from app.config import Settings, get_settings
-from app.core.data.profile_store import DynamoProfileStore, ProfileStore, SqliteProfileStore
+from app.core.data.profile_store import (
+    DynamoProfileStore,
+    PostgresProfileStore,
+    ProfileStore,
+    SqliteProfileStore,
+)
 from app.core.data.sites import SiteRegistry
 from app.core.data.weather_client import WeatherClient
 from app.core.plans.monitor import Monitor
 from app.core.plans.notifier import Notifier
 from app.core.plans.store import PlanStore
 from app.core.plans.store_dynamo import DynamoPlanStore
-from app.core.plans.store_sqlite import SqlitePlanStore
+from app.core.plans.store_sqlite import PostgresPlanStore, SqlitePlanStore
 from app.errors import install_error_handlers
 from app.services import Services
 
 
 def _default_profile_store(settings: Settings) -> ProfileStore:
+    if settings.database_url:
+        return PostgresProfileStore(settings.database_url)
     if settings.table_name:
         return DynamoProfileStore(settings.table_name, settings.aws_region)
     return SqliteProfileStore(settings.sqlite_path)
 
 
 def _default_plan_store(settings: Settings) -> PlanStore:
+    if settings.database_url:
+        return PostgresPlanStore(settings.database_url)
     if settings.table_name:
         return DynamoPlanStore(settings.table_name, settings.aws_region)
     return SqlitePlanStore(str(settings.sqlite_path))
