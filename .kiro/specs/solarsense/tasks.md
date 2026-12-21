@@ -77,7 +77,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Requirements: 1.5, 1.6_
 
 - [ ] 3. Billing engine and rule selection
-- [ ] 3.1 Implement deterministic rule selection
+- [x] 3.1 Implement deterministic rule selection
   - Select the single matching category and every applicable rule for a profile's DISCOM, category, sanctioned load, Contract_Demand and Metering_Type; report the failing profile fields when nothing matches
   - Add the tariff rules endpoint returning the selection with citations
   - Done when tests cover six profiles (both DISCOMs, both categories, ToD above and below the load threshold) and an unmatched profile returns the failed fields
