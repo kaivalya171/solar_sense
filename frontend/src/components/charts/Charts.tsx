@@ -1,10 +1,9 @@
-import { memo, useMemo } from "react";
+import { memo, useMemo, useState } from "react";
 import {
   Area,
   Bar,
   BarChart,
   CartesianGrid,
-  Cell,
   ComposedChart,
   Legend,
   Line,
@@ -32,45 +31,172 @@ const tooltipStyle = {
 const axisTick = { fontSize: 11, fill: "var(--ss-text-muted)" };
 
 export const Waterfall = memo(function Waterfall({ naive, real, factors }: { naive: number; real: number; factors: WaterfallFactor[] }) {
-  const data = useMemo(() => {
+  const [hovered, setHovered] = useState<number | null>(null);
+
+  const { bars, maxY, ticks } = useMemo(() => {
     let running = naive;
-    const rows = [{ name: "Calculator promise", base: 0, value: naive, kind: "total" }];
+    const rows: {
+      name: string;
+      shortName: string;
+      start: number;
+      end: number;
+      delta: number;
+      kind: "total" | "loss" | "real";
+      note: string;
+    }[] = [
+      {
+        name: "Calculator promise",
+        shortName: "Promise",
+        start: 0,
+        end: naive,
+        delta: naive,
+        kind: "total",
+        note: "Simple calculator estimate before real tariffs and losses.",
+      },
+    ];
     for (const f of factors) {
-      running -= f.amount_inr;
-      rows.push({ name: f.label, base: Math.min(running, running + f.amount_inr), value: Math.abs(f.amount_inr), kind: "loss" });
+      const top = running;
+      running = Math.max(0, running - f.amount_inr);
+      rows.push({
+        name: f.label,
+        shortName: f.label.replace("Heat and system losses", "Heat & losses").replace("Time-of-Day pricing", "ToD pricing"),
+        start: running,
+        end: top,
+        delta: -f.amount_inr,
+        kind: "loss",
+        note: f.explanation,
+      });
     }
-    rows.push({ name: "Real savings", base: 0, value: real, kind: "real" });
-    return rows;
+    rows.push({
+      name: "Real savings",
+      shortName: "Real savings",
+      start: 0,
+      end: real,
+      delta: real,
+      kind: "real",
+      note: "Actual annual bill savings under this site's tariff.",
+    });
+
+    const peak = Math.max(naive, real, 1);
+    const rawStep = (peak * 1.09) / 4;
+    const stepMag = Math.pow(10, Math.floor(Math.log10(rawStep)));
+    const niceUnit = [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((m) => m * stepMag >= rawStep) ?? 10;
+    const tickStep = niceUnit * stepMag;
+    const ceiling = tickStep * 4;
+    const yTicks = [0, tickStep, tickStep * 2, tickStep * 3, ceiling];
+    return { bars: rows, maxY: ceiling, ticks: yTicks };
   }, [naive, real, factors]);
+
+  const W = 760;
+  const H = 295;
+  const padL = 74;
+  const padR = 16;
+  const padT = 28;
+  const padB = 46;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+  const y = (v: number) => padT + plotH - (v / maxY) * plotH;
+  const slot = plotW / bars.length;
+  const bw = Math.min(68, slot * 0.62);
+
+  const activeBar = hovered !== null ? bars[hovered] : null;
 
   return (
     <div>
       <div className="ss-table-wrap">
-        <div className="h-80 min-w-[540px]" aria-hidden>
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 12, right: 12, bottom: 38, left: 16 }}>
-              <CartesianGrid stroke="var(--ss-chart-grid)" strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="name" interval={0} tick={axisTick} angle={-15} textAnchor="end" stroke="var(--ss-border)" />
-              <YAxis tickFormatter={(v: number) => inr(v)} width={84} tick={axisTick} stroke="var(--ss-border)" />
-              <Tooltip contentStyle={tooltipStyle} formatter={(v) => inr(Number(v))} />
-              <Bar dataKey="base" stackId="w" fill="transparent" />
-              <Bar dataKey="value" stackId="w" radius={[3, 3, 0, 0]}>
-                {data.map((d) => (
-                  <Cell
-                    key={d.name}
-                    fill={d.kind === "total" ? "#7a6650" : d.kind === "real" ? "#00cec8" : "#ff9c5f"}
+        <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full min-w-[540px]" aria-hidden>
+          {/* Horizontal gridlines */}
+          {ticks.map((t, idx) => {
+            const yy = y(t);
+            return (
+              <g key={idx}>
+                <line x1={padL} y1={yy} x2={W - padR} y2={yy} stroke="var(--ss-chart-grid)" strokeDasharray={idx === 0 ? undefined : "3 3"} />
+                <text x={padL - 8} y={yy + 4} textAnchor="end" fontSize="11.5" fill="var(--ss-text-muted)">
+                  {inr(t)}
+                </text>
+              </g>
+            );
+          })}
+
+          {/* Step connectors + bars + direct value labels */}
+          {bars.map((b, i) => {
+            const cx = padL + i * slot + slot / 2;
+            const x = cx - bw / 2;
+            const yTop = y(Math.max(b.start, b.end));
+            const yBot = y(Math.min(b.start, b.end));
+            const bh = Math.max(4, yBot - yTop);
+            const fill = b.kind === "total" ? "#7a6650" : b.kind === "real" ? "#00cec8" : "#ff9c5f";
+            const isDim = hovered !== null && hovered !== i;
+            const valLabel = b.kind === "loss" ? `−${inr(Math.abs(b.delta))}` : inr(b.end);
+
+            // Connector line to the next bar's level
+            const nextLevel = b.kind === "total" ? b.end : b.start;
+            const nextCx = padL + (i + 1) * slot + slot / 2;
+            const showConn = i < bars.length - 1;
+
+            return (
+              <g
+                key={b.name}
+                style={{ cursor: "pointer", opacity: isDim ? 0.42 : 1, transition: "opacity 140ms ease" }}
+                onMouseEnter={() => setHovered(i)}
+                onMouseLeave={() => setHovered(null)}
+              >
+                {showConn && (
+                  <line
+                    x1={x + bw}
+                    y1={y(nextLevel)}
+                    x2={nextCx - bw / 2}
+                    y2={y(nextLevel)}
+                    stroke="var(--ss-border-strong)"
+                    strokeWidth="1.2"
+                    strokeDasharray="3 3"
                   />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+                )}
+                <rect
+                  x={x}
+                  y={bh === 4 && b.kind === "loss" ? yTop - 1 : yTop}
+                  width={bw}
+                  height={bh}
+                  rx="4"
+                  fill={fill}
+                />
+                <text
+                  x={cx}
+                  y={Math.max(14, yTop - 8)}
+                  textAnchor="middle"
+                  fontSize="12"
+                  fontWeight="700"
+                  fill={b.kind === "loss" ? "#c43502" : b.kind === "real" ? "#007a76" : "var(--ss-text)"}
+                >
+                  {valLabel}
+                </text>
+                <text x={cx} y={H - 18} textAnchor="middle" fontSize="11.5" fontWeight="500" fill="var(--ss-text-secondary)">
+                  {b.shortName}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Hover detail bar + Legend */}
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs" style={{ color: "var(--ss-text-muted)" }} aria-hidden>
+        <div className="flex flex-wrap gap-4">
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#7a6650" }} />Calculator promise</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#ff9c5f" }} />Reduction factor</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#00cec8" }} />Real savings</span>
         </div>
+        {activeBar && (
+          <span className="font-medium" style={{ color: "var(--ss-text)" }}>
+            {activeBar.name}:{" "}
+            <strong style={{ color: activeBar.kind === "loss" ? "#c43502" : "#007a76" }}>
+              {activeBar.kind === "loss" ? `−${inr(Math.abs(activeBar.delta))}` : inr(activeBar.end)}
+            </strong>
+            {activeBar.kind === "loss" ? ` (leaves ${inr(activeBar.start)})` : ""}
+          </span>
+        )}
       </div>
-      <div className="mt-2 flex flex-wrap gap-4 text-xs" style={{ color: "var(--ss-text-muted)" }} aria-hidden>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#7a6650" }} />Calculator promise</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#ff9c5f" }} />Reduction factor</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#00cec8" }} />Real savings</span>
-      </div>
+
       <DataTable
         caption="Savings waterfall"
         headers={["Step", "INR per year"]}
