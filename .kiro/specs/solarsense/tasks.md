@@ -84,13 +84,13 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 2.2, 2.3_
   - _Requirements: 3.1, 3.6_
 
-- [ ] 3.2 Implement monthly bill computation
+- [x] 3.2 Implement monthly bill computation
   - Compute fixed charge, telescopic energy charge, ToD adjustment, demand charge, excess-demand penalty, export credit by Metering_Type with the Export_Cap, and duty, each line with its rule id and Citation, in the order stated in the design
   - Support the tariff variants used by the Reality waterfall (ToD off, ideal net export)
   - Done when golden hand-calculated bills pass for a slab boundary, a ToD peak and solar-hour mix, an excess-demand penalty, and an export above the cap under each Metering_Type
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9_
 
-- [ ] 3.3 Add marginal and export rate functions and the bill endpoint
+- [x] 3.3 Add marginal and export rate functions and the bill endpoint
   - Provide the marginal import rate for given month-to-date units and hour (including ToD) and the hourly export rate
   - Add the bill computation endpoint
   - Done when the endpoint returns itemised bills matching the golden cases and rate functions match hand-checked values at slab and window boundaries

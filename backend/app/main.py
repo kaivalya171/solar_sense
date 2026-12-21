@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import routes_assumptions, routes_health, routes_sites, routes_tariff
+from app.api import routes_assumptions, routes_bill, routes_health, routes_sites, routes_tariff
 from app.config import Settings, get_settings
 from app.core.data.profile_store import DynamoProfileStore, ProfileStore, SqliteProfileStore
 from app.core.data.sites import SiteRegistry
@@ -35,7 +35,7 @@ def create_app(*, profile_store: ProfileStore | None = None) -> FastAPI:
 
 
 def _routers():
-    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router]
+    return [routes_health.router, routes_assumptions.router, routes_sites.router, routes_tariff.router, routes_bill.router]
 
 
 app = create_app()
