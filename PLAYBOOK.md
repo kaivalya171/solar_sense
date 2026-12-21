@@ -162,7 +162,7 @@ Run it on the deployed URL with the Ajmer school as the main site. Keep the Jaip
 
 | Time | Screen | What you do | What you say |
 |---|---|---|---|
-| 0:00 | Title | — | The problem: a calculator promised this school a number that won't happen. |
+| 0:00 | Title | none | The problem: a calculator promised this school a number that won't happen. |
 | 0:30 | Onboard | Upload the synthetic AVVNL bill; fields fill in; fix one; confirm | "It reads the bill, and the user confirms every field." |
 | 1:00 | Tariff | Scroll the rule table; open one citation | "Every rule has a clause and page. Unverified values are labelled." |
 | 1:30 | Reality | Point at each waterfall bar | "Here's where the promised savings go: losses, dust, slabs, ToD, export caps." |
@@ -171,7 +171,7 @@ Run it on the deployed URL with the Ajmer school as the main site. Keep the Jaip
 | 3:30 | Plan | Approve; press Inject Cloud; show the alert; approve the replan | "Clouds arrive. It warns before a penalty and waits for approval." |
 | 4:00 | Advisor | Ask "Should I run the borewell pump at 1 pm or 7 pm?" then "What if I add a 5 kWh battery?" | "Every number in this answer comes from the engines. A guard blocks invented ones." |
 | 4:30 | Impact | Show kWh, ₹ and CO₂ | "SDG 7 and 13: cheaper power and less grid carbon." |
-| 4:45 | Architecture slide | — | Kiro specs, Lambda, Bedrock agents, optimiser. Close with the one-line pitch. |
+| 4:45 | Architecture slide | none | Kiro specs, Lambda, Bedrock agents, optimiser. Close with the one-line pitch. |
 
 Fill in the real numbers from the deployed app after Day 9. Don't put numbers on slides that the app doesn't show.
 

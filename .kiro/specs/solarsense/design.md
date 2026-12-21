@@ -587,31 +587,31 @@ All responses are JSON unless noted. Errors use `{"error": {"code": str, "messag
 
 | Method and path | Request | Response | Requirements |
 |---|---|---|---|
-| GET /health | — | `{status}` | 14.3 |
-| GET /status | — | `{api: true, llm_available: bool}` | 14.4 |
-| GET /sites | — | `SiteSummary[]` | 1.1 |
-| GET /sites/{id} | — | `SiteProfile` | 1.3 |
+| GET /health | none | `{status}` | 14.3 |
+| GET /status | none | `{api: true, llm_available: bool}` | 14.4 |
+| GET /sites | none | `SiteSummary[]` | 1.1 |
+| GET /sites/{id} | none | `SiteProfile` | 1.3 |
 | POST /sites | `SiteProfileInput, data_site_id` | `{site_id}` or 422 with field reasons | 2.3, 2.4, 2.6 |
 | PUT /sites/{id}/profile | `SiteProfileInput` | `SiteProfile` | 1.4 |
 | POST /bill/extract | multipart file | `BillExtraction` or 415/413/422 | 2.1, 2.5, 2.7 |
 | POST /bill/compute | `{site_id, month, hourly_import, hourly_export}` | `Bill` | 4.1–4.9 |
-| GET /tariff/rules?site_id | — | `RuleSelection` or `NoMatch` | 3.1–3.3, 3.6 |
+| GET /tariff/rules?site_id | none | `RuleSelection` or `NoMatch` | 3.1–3.3, 3.6 |
 | POST /tariff/explain | `{site_id}` | `{text}` | 3.5 |
-| GET /sim/yield?site_id | — | `YieldSummary` (monthly clean, soiled) | 5.1, 5.8 |
-| GET /reality?site_id | — | `RealityResult` | 6.1–6.6 |
-| GET /impact?site_id | — | `ImpactResult` | 13.1–13.4 |
-| GET /forecast?site_id | — | `ForecastResult` | 7.1–7.4, 1.5–1.7 |
+| GET /sim/yield?site_id | none | `YieldSummary` (monthly clean, soiled) | 5.1, 5.8 |
+| GET /reality?site_id | none | `RealityResult` | 6.1–6.6 |
+| GET /impact?site_id | none | `ImpactResult` | 13.1–13.4 |
+| GET /forecast?site_id | none | `ForecastResult` | 7.1–7.4, 1.5–1.7 |
 | POST /plan/preview | `{site_id, date, overrides}` | `PlanResult` or `Infeasible`; nothing stored | 8.x, 9.x, 9.7 |
 | POST /plans | `{site_id, date}` | `Plan` (Proposed) | 10.1 |
-| GET /plans?site_id&date | — | `Plan[]` | 10.2 |
-| POST /plans/{id}/approve | — | `Plan` | 10.2, 10.8 |
-| POST /plans/{id}/reject | — | `Plan` | 10.3 |
-| GET /alerts?site_id | — | `Alert[]` | 10.7 |
+| GET /plans?site_id&date | none | `Plan[]` | 10.2 |
+| POST /plans/{id}/approve | none | `Plan` | 10.2, 10.8 |
+| POST /plans/{id}/reject | none | `Plan` | 10.3 |
+| GET /alerts?site_id | none | `Alert[]` | 10.7 |
 | POST /demo/inject-cloud | `{site_id, hours, fraction}` | `CheckOutcome` | 10.9 |
 | POST /events | `{source: "solarsense.tick", secret}` | `CheckOutcome[]` | 10.10 |
 | POST /chat | `{session_id, site_id, page, message}` | `text/event-stream` with events `delta`, `card`, `replace`, `done`, `error` | 11.x, 12.2–12.4 |
 | POST /chat/feedback | `{session_id, message_id, rating}` | 204 | 11.16 |
-| GET /assumptions | — | `{assumptions: Assumption[], unverified_rules: RuleRef[]}` | 12.5, 12.7 |
+| GET /assumptions | none | `{assumptions: Assumption[], unverified_rules: RuleRef[]}` | 12.5, 12.7 |
 
 ### Web_App
 
@@ -958,25 +958,25 @@ All tests in this section use **Hypothesis** with `max_examples=100` per propert
 |---|---|---|---|
 | 1.1–1.4 | SiteRegistry, Web_App Onboard | GET /sites, GET/PUT /sites/{id} | E2E, smoke |
 | 1.5–1.7 | WeatherClient, ForecastEngine, Web_App Tomorrow | GET /forecast | integration, unit, Vitest |
-| 1.8 | Web_App Attribution | — | Vitest |
+| 1.8 | Web_App Attribution | none | Vitest |
 | 2.1, 2.5, 2.7, 2.9 | BillAgent | POST /bill/extract | integration, unit |
 | 2.2, 2.4 | Web_App Onboard, SiteProfile validation | POST /sites | Property 8, Vitest |
 | 2.3, 2.6 | SiteRegistry | POST /sites | unit |
-| 2.8 | SampleBills | — | smoke |
+| 2.8 | SampleBills | none | smoke |
 | 3.1, 3.6 | RuleSelector | GET /tariff/rules | Property 7, unit |
-| 3.2, 3.3 | Web_App Tariff | — | Vitest |
-| 3.4 | TariffBook, NumberGuard, RulesAgent | — | Properties 6, 25 |
+| 3.2, 3.3 | Web_App Tariff | none | Vitest |
+| 3.4 | TariffBook, NumberGuard, RulesAgent | none | Properties 6, 25 |
 | 3.5 | RulesAgent | POST /tariff/explain | integration |
 | 4.1–4.9 | BillingEngine | POST /bill/compute | Properties 1–5, golden bills |
 | 5.1–5.7 | YieldSimulator | GET /sim/yield | Properties 9, 10, unit |
-| 5.8 | Web_App Reality | — | Vitest |
+| 5.8 | Web_App Reality | none | Vitest |
 | 6.1–6.4 | RealityCheck | GET /reality | Property 11, golden |
-| 6.5 | LoadProfileBuilder | — | Property 12 |
-| 6.6 | Web_App Reality | — | Vitest |
+| 6.5 | LoadProfileBuilder | none | Property 12 |
+| 6.6 | Web_App Reality | none | Vitest |
 | 7.1–7.4 | ForecastEngine, ForecastAgent | GET /forecast | Property 13, unit |
 | 7.5 | Planner | POST /plan/preview | unit |
 | 8.1–8.9 | Planner | POST /plan/preview, POST /plans | Properties 14–18, benchmark |
-| 8.10 | Web_App Plan | — | Vitest |
+| 8.10 | Web_App Plan | none | Vitest |
 | 9.1–9.6 | Planner | POST /plan/preview | Properties 19–21, unit |
 | 9.7 | Web_App Plan | POST /plan/preview | Vitest |
 | 10.1–10.4 | PlanStore | /plans endpoints | Property 22 |
@@ -985,20 +985,20 @@ All tests in this section use **Hypothesis** with `max_examples=100` per propert
 | 10.10 | Monitor, Infrastructure | POST /events | smoke, unit |
 | 11.1, 11.7–11.9, 11.17 | Coordinator, AdvisorTools, EvalRunner | POST /chat | eval set |
 | 11.2–11.4, 11.14 | Coordinator, ForecastAgent, PlannerAgent, AdvisorTools | POST /chat | integration |
-| 11.5 | AdvisorTools | — | Property 24 |
-| 11.6 | AdvisorTools | — | unit |
+| 11.5 | AdvisorTools | none | Property 24 |
+| 11.6 | AdvisorTools | none | unit |
 | 11.10 | ActionAgent | POST /chat | integration |
 | 11.11–11.13, 11.15 | Web_App Advisor | POST /chat | Vitest, E2E |
 | 11.16 | PlanStore | POST /chat/feedback | unit |
-| 12.1 | All engines, NumberGuard | — | design rule, Property 25 |
+| 12.1 | All engines, NumberGuard | none | design rule, Property 25 |
 | 12.2–12.4 | NumberGuard, Coordinator | POST /chat | Property 25, unit |
 | 12.5, 12.7 | AssumptionRegister, Web_App Assumptions | GET /assumptions | unit, Vitest |
-| 12.6 | Web_App AssumptionLabel | — | Vitest |
+| 12.6 | Web_App AssumptionLabel | none | Vitest |
 | 13.1, 13.2 | RealityCheck | GET /impact | unit |
 | 13.3 | Planner | POST /plan/preview | unit |
-| 13.4 | Web_App Impact | — | Vitest |
+| 13.4 | Web_App Impact | none | Vitest |
 | 14.1, 14.3–14.5, 14.7 | Web_App | GET /health, GET /status | Vitest, E2E |
-| 14.2, 14.6 | Infrastructure | — | smoke |
+| 14.2, 14.6 | Infrastructure | none | smoke |
 
 ## Risks and Open Questions
 
