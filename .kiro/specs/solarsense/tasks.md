@@ -344,7 +344,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Requirements: 1.7, 8.10, 9.7, 10.7_
 
 - [ ] 11. Agents
-- [ ] 11.1 (P) Implement the Bedrock model factory and the Number_Guard
+- [x] 11.1 (P) Implement the Bedrock model factory and the Number_Guard
   - Create the model factory from settings and a cached availability probe (honouring the LLM-disabled flag) used by the status endpoint
   - Implement number extraction (₹, commas, Indian grouping, percentages, units, ranges), the allowed set from tool results, user message and clock and calendar values, and the check with 0.5% tolerance
   - Done when unit tests show replies built from tool numbers pass, an invented number fails with that number reported, and the status endpoint reports the model unavailable when disabled
@@ -352,7 +352,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 1.1_
   - _Requirements: 12.1, 12.2, 14.4_
 
-- [ ] 11.2 Write property test for Number_Guard soundness
+- [x] 11.2 Write property test for Number_Guard soundness
   - **Property 25: Number_Guard soundness**
   - **Validates: Requirements 12.2, 3.4**
   - _Depends: 11.1_
