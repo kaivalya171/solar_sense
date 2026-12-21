@@ -1,0 +1,13 @@
+{
+  "feature_name": "solarsense",
+  "language": "en",
+  "phase": "tasks-generated",
+  "created_at": "2026-12-21T22:30:00+05:30",
+  "updated_at": "2026-12-21T23:00:00+05:30",
+  "approvals": {
+    "requirements": { "generated": true, "approved": true },
+    "design": { "generated": true, "approved": true },
+    "tasks": { "generated": true, "approved": true }
+  },
+  "ready_for_implementation": true
+}
