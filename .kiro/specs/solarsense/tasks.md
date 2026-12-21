@@ -447,6 +447,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 - [ ] 13.3 Validate the deployed stack
   - After the user confirms the AWS account and region, build and upload the Web_App, then run the smoke script (HTTPS health, scheduler rule enabled, reserved concurrency set, both Demo_Sites listed, sample bills present) and the Playwright suite against the public URL
   - Done when the smoke script and the Playwright suite both pass against the deployed URL
+  - _Blocked: Docker, the SAM CLI, the AWS CLI and AWS credentials are not installed on the build machine; the user must also confirm the AWS account and region_
   - _Depends: 1.4, 13.2_
   - _Requirements: 1.1, 2.8, 10.10, 14.2, 14.6_
 
@@ -494,3 +495,5 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
 - Plan preview (8.1) builds its input in `optimizer/inputs.py`; under gross metering all PV is sold, so the planner sees zero on-site solar. A shared `Services` object in `app/services.py` wires registry, weather, forecast and planner for the routes.
 - PuLP 4 API: create variables with `prob.add_variable(name, lowBound=..., cat=...)`; `prob.solve()` returns stats with `.status` (`pulp.LpSolveStatus`) and `.has_solution`.
 - HiGHS presolve returned a wrong "optimal" objective (18 instead of 17) on a small big-M instance found by Property 17; the Planner solves with `presolve="off"` and adds grid-mode binaries only when some export rate exceeds the import rate.
+- Newer Chromium returns a Promise from `element.scrollIntoView()`; an effect written as `useEffect(() => el.scrollIntoView())` hands React a Promise as its cleanup and crashes on unmount. Use a block body.
+- E2E runs `vite preview` of a build on port 5174 against a backend on 8001 with a fresh SQLite file, so it does not clash with a dev server on 5173. Point it at a deployment with `E2E_BASE_URL=https://... npx playwright test`.
