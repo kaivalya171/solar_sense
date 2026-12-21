@@ -262,7 +262,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 2.5, 4.2, 5.3_
   - _Requirements: 1.5, 1.6, 7.1, 7.2, 7.3, 7.4_
 
-- [ ]* 7.2 Write property test for cleaning advice
+- [x]* 7.2 Write property test for cleaning advice
   - **Property 13: Cleaning advice matches the reference rule**
   - **Validates: Requirements 7.2, 7.3, 7.4**
   - _Depends: 7.1_
