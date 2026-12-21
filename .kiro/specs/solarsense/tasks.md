@@ -172,20 +172,20 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Boundary: LoadProfileBuilder tests_
   - _Depends: 5.1_
 
-- [ ] 5.3 Compute the Naive_Estimate, Real_Savings and the five-factor waterfall
+- [x] 5.3 Compute the Naive_Estimate, Real_Savings and the five-factor waterfall
   - Compute the six levels (naive, clean simulated, soiled simulated, slab-only, slab with ToD, actual tariff) and the five factors in the fixed order, using the billing variants from task 3.2
   - Add the reality endpoint returning the levels, factors, explanations and monthly data
   - Done when a golden snapshot per Demo_Site matches and the factors sum to the gap within ₹1
   - _Depends: 3.2, 4.2, 5.1_
   - _Requirements: 6.1, 6.2, 6.3, 6.4_
 
-- [ ] 5.4 Compute annual impact figures
+- [x] 5.4 Compute annual impact figures
   - Compute annual on-site solar energy, exported energy and CO₂ avoided from the reduction in grid import and the emission factor in the Assumption_Register
   - Add the impact endpoint (the plan's shifted energy is added in task 8.1)
   - Done when unit tests confirm the CO₂ formula and the endpoint returns all three figures with the emission factor used
   - _Requirements: 13.1, 13.2_
 
-- [ ] 5.5 Write property test for the waterfall
+- [x] 5.5 Write property test for the waterfall
   - **Property 11: Waterfall factors telescope to the gap**
   - **Validates: Requirements 6.4**
   - _Depends: 5.3_
