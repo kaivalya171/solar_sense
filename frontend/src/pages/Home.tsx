@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type {
@@ -12,11 +12,66 @@ import type {
 } from "../api/types";
 import { useApi } from "../api/useApi";
 import { ErrorBanner } from "../components/ErrorBanner";
-import { hour, inr, kwh, num } from "../lib/format";
+import { inr, kwh, num } from "../lib/format";
 import { useSite } from "../state/SiteContext";
 
 type Preview = PlanResult | Infeasible;
 type FlowNode = "solar" | "load" | "jobs" | "battery" | "grid";
+type SkyCondition = "clear" | "cloudy" | "overcast";
+
+const SKY_FACTOR: Record<SkyCondition, number> = {
+  clear: 1,
+  cloudy: 0.6,
+  overcast: 0.25,
+};
+
+const SUNRISE = 6;
+const SUNSET = 19.25;
+const ARC_X0 = 84;
+const ARC_X1 = 1260;
+const ARC_HORIZON_Y = 305;
+const ARC_HEIGHT = 179;
+
+function sunPoint(h: number): { x: number; y: number; alt: number; isDay: boolean } {
+  const norm = ((h % 24) + 24) % 24;
+  if (norm < SUNRISE || norm > SUNSET) {
+    return { x: ARC_X0, y: ARC_HORIZON_Y, alt: 0, isDay: false };
+  }
+  const t = (norm - SUNRISE) / (SUNSET - SUNRISE);
+  const alt = Math.sin(t * Math.PI);
+  return {
+    x: ARC_X0 + t * (ARC_X1 - ARC_X0),
+    y: ARC_HORIZON_Y - alt * ARC_HEIGHT,
+    alt,
+    isDay: true,
+  };
+}
+
+const SUN_ARC_PATH = Array.from({ length: 27 }, (_, i) => {
+  const t = i / 26;
+  const x = ARC_X0 + t * (ARC_X1 - ARC_X0);
+  const y = ARC_HORIZON_Y - Math.sin(t * Math.PI) * ARC_HEIGHT;
+  return `${i === 0 ? "M" : "L"} ${x.toFixed(1)} ${y.toFixed(1)}`;
+}).join(" ");
+
+function formatClock(h: number): string {
+  const norm = ((h % 24) + 24) % 24;
+  const hh = Math.floor(norm);
+  const mm = Math.round((norm - hh) * 60);
+  if (mm === 60) return `${String((hh + 1) % 24).padStart(2, "0")}:00`;
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function sampleHourly(arr: number[] | undefined, h: number): number {
+  if (!arr || arr.length === 0) return 0;
+  const norm = ((h % 24) + 24) % 24;
+  const i0 = Math.floor(norm) % 24;
+  const i1 = (i0 + 1) % 24;
+  const frac = norm - Math.floor(norm);
+  const v0 = arr[i0] ?? 0;
+  const v1 = arr[i1] ?? 0;
+  return v0 * (1 - frac) + v1 * frac;
+}
 
 function Chevron() {
   return (
@@ -148,13 +203,16 @@ export function Home() {
   const { siteId, setSiteId } = useSite();
   const [selectedHour, setSelectedHour] = useState(11);
   const [playing, setPlaying] = useState(false);
+  const [sky, setSky] = useState<SkyCondition>("clear");
+  const [draggingSun, setDraggingSun] = useState(false);
   const [focus, setFocus] = useState<FlowNode | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
 
   useEffect(() => {
     if (!playing) return;
     const id = window.setInterval(() => {
-      setSelectedHour((prev) => (prev + 1) % 24);
-    }, 700);
+      setSelectedHour((prev) => Number(((prev + 0.5) % 24).toFixed(2)));
+    }, 350);
     return () => window.clearInterval(id);
   }, [playing]);
 
@@ -166,18 +224,57 @@ export function Home() {
   const [impact] = useApi(() => api.get<ImpactResult>(`/impact?site_id=${siteId}`), [siteId]);
 
   const plan = preview.state === "ready" && preview.data.feasible ? preview.data : null;
-  const pv = plan?.hourly.pv_kwh[selectedHour] ?? 0;
-  const base = plan?.hourly.base_kwh[selectedHour] ?? 0;
-  const jobs = plan?.hourly.jobs_kwh[selectedHour] ?? 0;
+  const sun = sunPoint(selectedHour);
+  const skyFactor = SKY_FACTOR[sky];
+  const solarAngleDeg = Math.round(sun.alt * 78);
+  const sunDrive = sun.alt * skyFactor;
+
+  const basePv = sampleHourly(plan?.hourly.pv_kwh, selectedHour);
+  const base = sampleHourly(plan?.hourly.base_kwh, selectedHour);
+  const jobs = sampleHourly(plan?.hourly.jobs_kwh, selectedHour);
   const load = base + jobs;
-  const imp = plan?.hourly.import_kwh[selectedHour] ?? 0;
-  const exp = plan?.hourly.export_kwh[selectedHour] ?? 0;
-  const soc = plan?.hourly.soc_kwh[selectedHour] ?? 0;
-  const chg = plan?.hourly.charge_kwh[selectedHour] ?? 0;
-  const dis = plan?.hourly.discharge_kwh[selectedHour] ?? 0;
+  const rawImp = sampleHourly(plan?.hourly.import_kwh, selectedHour);
+  const rawExp = sampleHourly(plan?.hourly.export_kwh, selectedHour);
+  const soc = sampleHourly(plan?.hourly.soc_kwh, selectedHour);
+  const rawChg = sampleHourly(plan?.hourly.charge_kwh, selectedHour);
+  const rawDis = sampleHourly(plan?.hourly.discharge_kwh, selectedHour);
+
+  // Actual PV depends directly on sun angle along the sky arc and sky clarity.
+  const pv = sun.isDay ? basePv * skyFactor : 0;
+  let chg = rawChg;
+  let dis = rawDis;
+  let imp = rawImp;
+  let exp = rawExp;
+  if (skyFactor !== 1 || !Number.isInteger(selectedHour)) {
+    const net = pv - load;
+    if (net >= 0) {
+      chg = Math.min(rawChg, net);
+      dis = 0;
+      exp = Math.max(0, net - chg);
+      imp = 0;
+    } else {
+      chg = 0;
+      dis = Math.min(rawDis, -net);
+      imp = Math.max(0, -net - dis);
+      exp = 0;
+    }
+  }
   const batCap = profile.state === "ready" && profile.data.battery ? profile.data.battery.usable_kwh : 0;
   const batPct = batCap > 0 ? Math.round((soc / batCap) * 100) : 0;
   const batKw = dis > 0.05 ? dis : chg > 0.05 ? -chg : 0;
+
+  const clockLabel = formatClock(selectedHour);
+
+  const updateHourFromPointer = (clientX: number) => {
+    const el = svgRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const viewX = ((clientX - rect.left) / rect.width) * 1344;
+    const frac = Math.max(0, Math.min(1, (viewX - ARC_X0) / (ARC_X1 - ARC_X0)));
+    const snapped = Math.round((SUNRISE + frac * (SUNSET - SUNRISE)) * 4) / 4;
+    setPlaying(false);
+    setSelectedHour(snapped);
+  };
 
   const tomorrowKwh = forecast.state === "ready"
     ? forecast.data.hourly_kwh.reduce((a, b) => a + b, 0)
@@ -188,12 +285,12 @@ export function Home() {
     : !plan
       ? "Loading site flow…"
       : pv > 0.05 && exp > 0.05
-        ? `Solar powering site & exporting ${num(exp, 1)} kW to grid · ${hour(selectedHour)}`
+        ? `Sun at ${solarAngleDeg}° · Generating ${num(pv, 1)} kW & exporting ${num(exp, 1)} kW · ${clockLabel}`
         : pv > 0.05
-          ? `Generating solar (${num(pv, 1)} kW) · ${hour(selectedHour)}`
+          ? `Sun at ${solarAngleDeg}° · Generating ${num(pv, 1)} kW · ${clockLabel}`
           : dis > 0.05
-            ? `Battery supplying site · ${hour(selectedHour)}`
-            : `Drawing ${num(imp, 1)} kW from grid · ${hour(selectedHour)}`;
+            ? `Sun down · Battery supplying site · ${clockLabel}`
+            : `Sun down · Drawing ${num(imp, 1)} kW from grid · ${clockLabel}`;
 
   const currentSite = sites.state === "ready"
     ? sites.data.find((s) => s.site_id === siteId)
@@ -276,9 +373,164 @@ export function Home() {
             fetchPriority="high"
           />
 
-          {/* Live animated electricity conduits */}
+          {/* Live animated sun arc + electricity conduits */}
           {plan && (
-            <svg viewBox="0 0 1344 756" className="ss-home-flow-svg" aria-hidden="true">
+            <svg
+              ref={svgRef}
+              viewBox="0 0 1344 756"
+              className="ss-home-flow-svg"
+              aria-hidden="true"
+              onPointerMove={(e) => {
+                if (draggingSun) updateHourFromPointer(e.clientX);
+              }}
+              onPointerUp={() => setDraggingSun(false)}
+              onPointerLeave={() => setDraggingSun(false)}
+            >
+              <defs>
+                <radialGradient id="ssSunHalo" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#ff9c5f" stopOpacity={0.55 * skyFactor + 0.15} />
+                  <stop offset="48%" stopColor="#fcefc3" stopOpacity={0.45 * skyFactor} />
+                  <stop offset="100%" stopColor="#fcefc3" stopOpacity="0" />
+                </radialGradient>
+                <linearGradient id="ssSunBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#ff9c5f" stopOpacity={0.42 * sunDrive} />
+                  <stop offset="100%" stopColor="#fcefc3" stopOpacity="0.04" />
+                </linearGradient>
+              </defs>
+
+              {/* Subtle sky horizon & celestial sun arc */}
+              <line
+                x1={ARC_X0 - 14}
+                y1={ARC_HORIZON_Y}
+                x2={ARC_X1 + 14}
+                y2={ARC_HORIZON_Y}
+                stroke="#d6cbb7"
+                strokeWidth="1"
+                strokeDasharray="4 5"
+                opacity="0.65"
+              />
+              <path
+                d={SUN_ARC_PATH}
+                fill="none"
+                stroke="#e0be86"
+                strokeWidth="2"
+                strokeDasharray="5 6"
+                opacity={sun.isDay ? 0.8 : 0.35}
+              />
+              {/* Wide interactive click strip along sky arc */}
+              <path
+                d={SUN_ARC_PATH}
+                fill="none"
+                stroke="transparent"
+                strokeWidth="38"
+                style={{ pointerEvents: "stroke", cursor: "pointer" }}
+                onPointerDown={(e) => {
+                  setDraggingSun(true);
+                  updateHourFromPointer(e.clientX);
+                }}
+              />
+              <text x={ARC_X0 - 6} y={ARC_HORIZON_Y + 18} textAnchor="middle" fontSize="14" fontWeight="600" fill="#8f7d65">
+                06:00 East
+              </text>
+              <text x={ARC_X1 + 6} y={ARC_HORIZON_Y + 18} textAnchor="middle" fontSize="14" fontWeight="600" fill="#8f7d65">
+                19:00 West
+              </text>
+
+              {/* Daytime sun beams falling onto the rooftop panels */}
+              {sun.isDay && sunDrive > 0.04 && (
+                <g style={{ pointerEvents: "none" }}>
+                  <polygon
+                    points={`${sun.x},${sun.y} 580,220 845,270`}
+                    fill="url(#ssSunBeam)"
+                    opacity={Math.min(0.95, 0.25 + sunDrive * 0.75)}
+                  />
+                  {[635, 715, 795].map((tx, idx) => (
+                    <line
+                      key={tx}
+                      x1={sun.x}
+                      y1={sun.y}
+                      x2={tx}
+                      y2={236 + idx * 10}
+                      stroke="#ff9c5f"
+                      strokeWidth={1.2 + sunDrive * 1.4}
+                      strokeDasharray="6 6"
+                      opacity={0.18 + sunDrive * 0.45}
+                    />
+                  ))}
+                  {/* Panel sunlit sheen synced with solar generation */}
+                  <polygon
+                    points="552,240 856,162 980,276 686,360"
+                    fill="#ff9c5f"
+                    opacity={0.04 + sunDrive * 0.16}
+                  />
+                </g>
+              )}
+
+              {/* Moving Sun (daytime) or Crescent Moon (night) */}
+              {sun.isDay ? (
+                <g
+                  transform={`translate(${sun.x}, ${sun.y})`}
+                  style={{ pointerEvents: "auto", cursor: draggingSun ? "grabbing" : "grab" }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    setDraggingSun(true);
+                    updateHourFromPointer(e.clientX);
+                  }}
+                >
+                  <circle r={42 + sunDrive * 24} fill="url(#ssSunHalo)" />
+                  {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+                    <line
+                      key={deg}
+                      x1={Math.cos((deg * Math.PI) / 180) * 23}
+                      y1={Math.sin((deg * Math.PI) / 180) * 23}
+                      x2={Math.cos((deg * Math.PI) / 180) * (29 + sunDrive * 6)}
+                      y2={Math.sin((deg * Math.PI) / 180) * (29 + sunDrive * 6)}
+                      stroke={sky === "overcast" ? "#b99c72" : "#ff9c5f"}
+                      strokeWidth="2.5"
+                      strokeLinecap="round"
+                      opacity={0.45 + skyFactor * 0.55}
+                    />
+                  ))}
+                  <circle
+                    r="18"
+                    fill={sky === "overcast" ? "#e4c99b" : "#ff9c5f"}
+                    stroke="#fffaf0"
+                    strokeWidth="2.5"
+                  />
+                  {sky !== "clear" && (
+                    <g transform="translate(8, 7)">
+                      <path
+                        d="M0,10 h18 a6,6 0 0,0 0,-12 a8,8 0 0,0 -15,-1 a5,5 0 0,0 -3,13 z"
+                        fill={sky === "overcast" ? "#9ba6ad" : "#ffffff"}
+                        stroke="#7a6650"
+                        strokeWidth="1.2"
+                      />
+                    </g>
+                  )}
+                  <text
+                    x="0"
+                    y="-27"
+                    textAnchor="middle"
+                    fontSize="13"
+                    fontWeight="700"
+                    fill="#9a4306"
+                  >
+                    {solarAngleDeg}° · {num(pv, 1)} kW
+                  </text>
+                </g>
+              ) : (
+                <g transform="translate(210, 146)" opacity="0.72" style={{ pointerEvents: "none" }}>
+                  <circle r="22" fill="#e9f2f7" opacity="0.6" />
+                  <path
+                    d="M 4 -12 A 13 13 0 1 0 15 7 A 10 10 0 1 1 4 -12 Z"
+                    fill="#7a6650"
+                  />
+                  <circle cx="-24" cy="-14" r="2" fill="#b5a07a" />
+                  <circle cx="28" cy="-8" r="1.8" fill="#b5a07a" />
+                  <circle cx="16" cy="20" r="1.5" fill="#b5a07a" />
+                </g>
+              )}
+
               {/* Subtle clickable hit targets on house & grid parts */}
               <circle cx="715" cy="230" r="75" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("solar")} />
               <circle cx="932" cy="480" r="65" fill="transparent" style={{ pointerEvents: "auto", cursor: "pointer" }} onClick={() => toggleFocus("load")} />
@@ -440,8 +692,8 @@ export function Home() {
           )}
         </div>
 
-        {/* 24-hour Timeline Scrubber with Play / Pause button */}
-        <div className="mx-auto mt-3 flex max-w-xl flex-wrap items-center gap-3">
+        {/* 24-hour Timeline Scrubber + Sky condition affecting sun generation */}
+        <div className="mx-auto mt-3 flex max-w-2xl flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
@@ -469,17 +721,42 @@ export function Home() {
             type="range"
             min={0}
             max={23}
-            step={1}
+            step={0.25}
             value={selectedHour}
             onChange={(e) => {
               setPlaying(false);
               setSelectedHour(Number(e.target.value));
             }}
-            className="ss-range flex-1"
+            className="ss-range min-w-[140px] flex-1"
           />
           <span className="ss-tabular w-12 shrink-0 text-right text-xs font-semibold" style={{ color: "var(--ss-accent)" }}>
-            {hour(selectedHour)}
+            {clockLabel}
           </span>
+          <div className="inline-flex rounded-full border p-0.5 text-xs" style={{ borderColor: "var(--ss-border)", background: "var(--th-cream)" }} role="group" aria-label="Sky sunlight intensity">
+            {([
+              ["clear", "Clear 100%"],
+              ["cloudy", "Cloudy 60%"],
+              ["overcast", "Overcast 25%"],
+            ] as const).map(([key, label]) => {
+              const active = sky === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSky(key)}
+                  className="rounded-full px-2.5 py-1 font-medium transition"
+                  style={
+                    active
+                      ? { background: "var(--ss-surface)", color: "var(--ss-accent)", boxShadow: "0 1px 2px rgba(28,22,16,0.08)" }
+                      : { color: "var(--ss-text-secondary)" }
+                  }
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </div>
       </section>
 
