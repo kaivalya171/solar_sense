@@ -3,7 +3,7 @@ UV ?= uv
 STACK ?= solarsense
 REGION ?= $(AWS_REGION)
 
-.PHONY: dev-api dev-web test test-backend test-frontend lint build-web build deploy upload-web smoke integration
+.PHONY: dev-api dev-web test test-backend test-frontend e2e lint build-web build deploy upload-web smoke integration
 
 dev-api:
 	cd backend && $(UV) run uvicorn app.main:app --reload --port 8000
@@ -18,6 +18,9 @@ test-backend:
 
 test-frontend:
 	cd frontend && npm run typecheck && npm test
+
+e2e:
+	cd frontend && npx playwright test
 
 integration:
 	cd backend && $(UV) run pytest -q -m integration
