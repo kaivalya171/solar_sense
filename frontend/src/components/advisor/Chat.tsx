@@ -4,6 +4,7 @@ import type { ChatCard, PlanCardData, WhatIfCardData } from "../../api/types";
 import { hour, inr, kwh, num } from "../../lib/format";
 import { useSite } from "../../state/SiteContext";
 import { CitationChip } from "../common";
+import { WattMascot } from "./Mascot";
 
 export const SUGGESTIONS: Record<string, string[]> = {
   onboard: ["What does contract demand mean for my bill?", "Which metering type suits a school?"],
@@ -218,10 +219,18 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
     <div className={`flex flex-col ${compact ? "h-full min-h-0" : "h-[68vh] min-h-[360px]"}`}>
       <div className="flex-1 space-y-3 overflow-y-auto pr-1" aria-live="polite" aria-label="Conversation">
         {messages.length === 0 && (
-          <div className="space-y-2.5">
-            <p className="text-sm" style={{ color: "var(--ss-text-muted)" }}>
-              Ask about scheduling, your bill, planning or using solar well.
-            </p>
+          <div className="space-y-3">
+            <div className="flex items-center gap-3.5 rounded-xl border p-3.5" style={{ background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)" }}>
+              <WattMascot size={compact ? 58 : 68} mood="happy" className="shrink-0" />
+              <div className="min-w-0">
+                <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-accent)" }}>
+                  Meet Watt
+                </div>
+                <p className="text-sm leading-snug" style={{ color: "var(--ss-text-secondary)" }}>
+                  Ask about scheduling, your bill, planning or using solar well.
+                </p>
+              </div>
+            </div>
             <div className="flex flex-wrap gap-2" aria-label="Suggested questions">
               {(SUGGESTIONS[page] ?? SUGGESTIONS.advisor!).map((q) => (
                 <button
@@ -237,31 +246,40 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
             </div>
           </div>
         )}
-        {messages.map((m) => (
-          <div
-            key={m.id}
-            className={m.role === "user"
-              ? "ml-6 rounded-lg px-3.5 py-2.5 text-sm sm:ml-10"
-              : "mr-4 space-y-2 rounded-lg border px-3.5 py-2.5 text-sm sm:mr-6"}
-            style={m.role === "user"
-              ? { background: "var(--ss-accent)", color: "var(--ss-accent-ink)" }
-              : { background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)", color: "var(--ss-text)" }}
-            data-testid={m.role === "assistant" ? "assistant-message" : "user-message"}
-          >
-            {m.role === "assistant" && !m.text && !m.error && busy
-              ? <span style={{ color: "var(--ss-text-muted)" }}>Thinking…</span>
-              : <Text text={m.text} />}
-            {m.error && <p className="text-xs" style={{ color: "var(--ss-danger)" }} role="alert">{m.error}</p>}
-            {m.cards.map((c, i) => <Card key={i} card={c} />)}
-            {m.role === "assistant" && m.messageId && (
-              <div className="flex gap-2 pt-0.5 text-xs opacity-60 transition hover:opacity-100" style={{ color: "var(--ss-text-muted)" }}>
-                <button type="button" aria-label="Helpful" aria-pressed={m.rating === "up"} onClick={() => rate(m, "up")} style={m.rating === "up" ? { color: "var(--ss-battery)" } : undefined}>Helpful</button>
-                <span aria-hidden="true">·</span>
-                <button type="button" aria-label="Not helpful" aria-pressed={m.rating === "down"} onClick={() => rate(m, "down")} style={m.rating === "down" ? { color: "var(--ss-danger)" } : undefined}>Not helpful</button>
-              </div>
-            )}
-          </div>
-        ))}
+        {messages.map((m) => {
+          const thinking = m.role === "assistant" && !m.text && !m.error && busy;
+          const bubble = (
+            <div
+              className={m.role === "user"
+                ? "ml-6 rounded-lg px-3.5 py-2.5 text-sm sm:ml-10"
+                : "min-w-0 flex-1 space-y-2 rounded-lg border px-3.5 py-2.5 text-sm"}
+              style={m.role === "user"
+                ? { background: "var(--ss-accent)", color: "var(--ss-accent-ink)" }
+                : { background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)", color: "var(--ss-text)" }}
+              data-testid={m.role === "assistant" ? "assistant-message" : "user-message"}
+            >
+              {thinking
+                ? <span style={{ color: "var(--ss-text-muted)" }}>Thinking…</span>
+                : <Text text={m.text} />}
+              {m.error && <p className="text-xs" style={{ color: "var(--ss-danger)" }} role="alert">{m.error}</p>}
+              {m.cards.map((c, i) => <Card key={i} card={c} />)}
+              {m.role === "assistant" && m.messageId && (
+                <div className="flex gap-2 pt-0.5 text-xs opacity-60 transition hover:opacity-100" style={{ color: "var(--ss-text-muted)" }}>
+                  <button type="button" aria-label="Helpful" aria-pressed={m.rating === "up"} onClick={() => rate(m, "up")} style={m.rating === "up" ? { color: "var(--ss-battery)" } : undefined}>Helpful</button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" aria-label="Not helpful" aria-pressed={m.rating === "down"} onClick={() => rate(m, "down")} style={m.rating === "down" ? { color: "var(--ss-danger)" } : undefined}>Not helpful</button>
+                </div>
+              )}
+            </div>
+          );
+          if (m.role === "user") return <div key={m.id}>{bubble}</div>;
+          return (
+            <div key={m.id} className="mr-2 flex items-start gap-2.5 sm:mr-4">
+              <WattMascot size={36} mood={thinking ? "thinking" : "idle"} className="mt-0.5 shrink-0" />
+              {bubble}
+            </div>
+          );
+        })}
         <div ref={end} />
       </div>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); void send(input); }}>

@@ -268,7 +268,7 @@ export function Home() {
         {/* Interactive 3D House + Grid with Live Moving Electricity Pulses */}
         <div className="ss-home-canvas">
           <img
-            src="/solar-home.jpg"
+            src="/solar-home.png"
             alt="Isometric rooftop solar building connected to a utility grid transformer and pole, showing solar panels, battery, wall charger, and interior loads"
             className="ss-home-img"
             width={1344}
@@ -290,7 +290,7 @@ export function Home() {
               {pv > 0.05 && (
                 <EnergyPath
                   d={PATH_SOLAR_TO_HUB}
-                  color="#ff9c5f"
+                  color="#E89B3C"
                   kw={pv}
                   dimmed={isDimmed("solar", "load") && isDimmed("solar", "grid")}
                 />
@@ -300,7 +300,7 @@ export function Home() {
               {load > 0.05 && (
                 <EnergyPath
                   d={PATH_HUB_TO_LOAD}
-                  color={pv > 0.05 || dis > 0.05 ? "#00cec8" : "#eb4203"}
+                  color={pv > 0.05 || dis > 0.05 ? "#19D272" : "#5BA5F7"}
                   kw={load}
                   dimmed={isDimmed("load", "solar")}
                 />
@@ -310,7 +310,7 @@ export function Home() {
               {exp > 0.05 && (
                 <EnergyPath
                   d={PATH_HUB_TO_GRID}
-                  color="#00cec8"
+                  color="#19D272"
                   kw={exp}
                   dimmed={isDimmed("grid", "solar")}
                 />
@@ -318,7 +318,7 @@ export function Home() {
               {imp > 0.05 && (
                 <EnergyPath
                   d={PATH_HUB_TO_GRID}
-                  color="#eb4203"
+                  color="#5BA5F7"
                   kw={imp}
                   reverse
                   dimmed={isDimmed("grid", "load")}
@@ -327,15 +327,15 @@ export function Home() {
 
               {/* 4. Meter Hub <-> Battery */}
               {chg > 0.05 && (
-                <EnergyPath d={PATH_HUB_TO_BAT} color="#00cec8" kw={chg} dimmed={isDimmed("battery", "solar")} />
+                <EnergyPath d={PATH_HUB_TO_BAT} color="#19D272" kw={chg} dimmed={isDimmed("battery", "solar")} />
               )}
               {dis > 0.05 && (
-                <EnergyPath d={PATH_HUB_TO_BAT} color="#00cec8" kw={dis} reverse dimmed={isDimmed("battery", "load")} />
+                <EnergyPath d={PATH_HUB_TO_BAT} color="#19D272" kw={dis} reverse dimmed={isDimmed("battery", "load")} />
               )}
 
               {/* 5. Meter Hub -> Deferred Appliances */}
               {jobs > 0.05 && (
-                <EnergyPath d={PATH_HUB_TO_JOBS} color="#ff9c5f" kw={jobs} dimmed={isDimmed("jobs", "solar")} />
+                <EnergyPath d={PATH_HUB_TO_JOBS} color="#E89B3C" kw={jobs} dimmed={isDimmed("jobs", "solar")} />
               )}
             </svg>
           )}
@@ -346,7 +346,7 @@ export function Home() {
             xPct={29.2}
             yPct={60}
             direction="down"
-            dotColor="#ff9c5f"
+            dotColor="#E89B3C"
             value={jobs > 0.05 ? `${num(jobs, 1)} kW` : "Idle"}
             label="Deferred Loads"
             active={focus === "jobs"}
@@ -358,7 +358,7 @@ export function Home() {
             xPct={53.2}
             yPct={28}
             direction="down"
-            dotColor="#ff9c5f"
+            dotColor="#E89B3C"
             value={`${num(pv, 1)} kW`}
             label="Solar"
             active={focus === "solar"}
@@ -370,7 +370,7 @@ export function Home() {
             xPct={69.3}
             yPct={58}
             direction="down"
-            dotColor="#00cec8"
+            dotColor="#19D272"
             value={`${num(load, 1)} kW`}
             label="Site Load"
             active={focus === "load"}
@@ -384,7 +384,7 @@ export function Home() {
             xPct={34.4}
             yPct={68.5}
             direction="up"
-            dotColor="#00cec8"
+            dotColor="#19D272"
             value={batCap > 0 ? `${num(Math.abs(batKw), 1)} kW · ${batPct}%` : "None"}
             label="Battery"
             active={focus === "battery"}
@@ -396,7 +396,7 @@ export function Home() {
             xPct={82.2}
             yPct={77}
             direction="up"
-            dotColor={exp > 0.05 ? "#00cec8" : "#eb4203"}
+            dotColor={exp > 0.05 ? "#19D272" : "#5BA5F7"}
             value={exp > 0.05 ? `${num(exp, 1)} kW out` : `${num(imp, 1)} kW in`}
             label="Grid"
             active={focus === "grid"}
@@ -427,9 +427,9 @@ export function Home() {
 
         {/* Flow legend & interactive focus note */}
         <div className="mt-3 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs" style={{ color: "var(--ss-text-muted)" }}>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#ff9c5f" }} />Solar power</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#00cec8" }} />Clean load / Grid export</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#eb4203" }} />Grid import</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#E89B3C" }} />Solar power</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#19D272" }} />Clean load / Grid export</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-full" style={{ background: "#5BA5F7" }} />Grid import</span>
           {focusSummary && (
             <span className="font-medium" style={{ color: "var(--ss-text)" }}>
               {focusSummary}{" "}
@@ -486,7 +486,7 @@ export function Home() {
       {/* Clean Navigation List Rows */}
       <nav className="ss-home-menu" aria-label="Quick links">
         <Link to="/tomorrow" className="ss-home-row">
-          <RowIcon bg="#fff2e8" color="#eb4203">
+          <RowIcon bg="var(--ss-row-forecast-bg)" color="var(--ss-solar)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 17l6-6 4 4 8-8" />
             </svg>
@@ -501,7 +501,7 @@ export function Home() {
         </Link>
 
         <Link to="/reality" className="ss-home-row">
-          <RowIcon bg="#e3faf9" color="#007a76">
+          <RowIcon bg="var(--ss-row-reality-bg)" color="var(--ss-battery)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M3 3v18h18" />
               <path d="M8 14v3M13 9v8M18 6v11" />
@@ -517,7 +517,7 @@ export function Home() {
         </Link>
 
         <Link to="/impact" className="ss-home-row">
-          <RowIcon bg="#e3faf9" color="#007a76">
+          <RowIcon bg="var(--ss-row-impact-bg)" color="var(--ss-battery)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
               <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
@@ -533,7 +533,7 @@ export function Home() {
         </Link>
 
         <Link to="/tariff" className="ss-home-row">
-          <RowIcon bg="#fcefc3" color="#8f480a">
+          <RowIcon bg="var(--ss-row-tariff-bg)" color="var(--ss-load)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
               <path d="M14 2v6h6M8 13h8M8 17h5" />
@@ -549,7 +549,7 @@ export function Home() {
         </Link>
 
         <Link to="/onboard" className="ss-home-row">
-          <RowIcon bg="#f1f4f3" color="#463a2e">
+          <RowIcon bg="var(--ss-row-settings-bg)" color="var(--ss-row-settings-ink)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="3" />
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
@@ -563,7 +563,7 @@ export function Home() {
         </Link>
 
         <Link to="/assumptions" className="ss-home-row">
-          <RowIcon bg="#fdece5" color="#c43502">
+          <RowIcon bg="var(--ss-row-assump-bg)" color="var(--ss-danger)">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="12" r="10" />
               <path d="M12 16v-4M12 8h.01" />

@@ -44,8 +44,8 @@ export function Reality() {
                   note={
                     <div className="space-y-1.5">
                       <span>{pct(gap / r.naive_estimate_inr)} of the promise</span>
-                      <div className="h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--th-cream)" }}>
-                        <div className="h-full rounded-full" style={{ width: `${keepPct}%`, background: "#00cec8" }} />
+                      <div className="h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--ss-surface-muted)" }}>
+                        <div className="h-full rounded-full" style={{ width: `${keepPct}%`, background: "var(--ss-battery)" }} />
                       </div>
                     </div>
                   }
@@ -72,7 +72,7 @@ export function Reality() {
                           </span>
                         </div>
                         <div className="my-2 h-1.5 w-full overflow-hidden rounded-full" style={{ background: "var(--ss-surface)" }}>
-                          <div className="h-full rounded-full" style={{ width: `${barW}%`, background: "#ff9c5f" }} />
+                          <div className="h-full rounded-full" style={{ width: `${barW}%`, background: "var(--ss-solar)" }} />
                         </div>
                         <p className="text-xs leading-relaxed" style={{ color: "var(--ss-text-muted)" }}>
                           {f.explanation}

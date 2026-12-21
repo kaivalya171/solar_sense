@@ -23,7 +23,7 @@ function ruleValue(kind: string, body: unknown): string {
   return Object.entries(body as Record<string, unknown>).map(([k, v]) => `${k.replaceAll("_", " ")}: ${String(v)}`).join("; ");
 }
 
-const BILL_COLORS = ["#eb4203", "#ff9c5f", "#00cec8", "#d4bc79", "#b84c0e", "#007a76"];
+const BILL_COLORS = ["#257AF4", "#E89B3C", "#19D272", "#8E8577", "#C7362B", "#0C8A4B"];
 
 export function Tariff({ aiDown = false }: { aiDown?: boolean }) {
   const { siteId } = useSite();
@@ -40,20 +40,20 @@ export function Tariff({ aiDown = false }: { aiDown?: boolean }) {
       <RulesExplanation siteId={siteId} disabled={aiDown} />
 
       <Card title="Daily Time-of-Day rate windows">
-        <div className="flex h-9 w-full overflow-hidden rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--ss-border-strong)" }}>
-          <div className="flex items-center justify-center" style={{ width: `${(9 / 24) * 100}%`, background: "#fcefc3", color: "#463a2e" }}>
+        <div className="flex h-9 w-full overflow-hidden rounded-xl border text-xs font-semibold" style={{ borderColor: "var(--ss-border-strong)" }}>
+          <div className="flex items-center justify-center" style={{ width: `${(9 / 24) * 100}%`, background: "var(--ss-tod-normal-bg)", color: "var(--ss-tod-normal-ink)" }}>
             Normal
           </div>
-          <div className="flex items-center justify-center" style={{ width: `${(8 / 24) * 100}%`, background: "#00cec8", color: "#06302f" }}>
+          <div className="flex items-center justify-center" style={{ width: `${(8 / 24) * 100}%`, background: "#81E4A3", color: "#0D1A12" }}>
             Solar −20%
           </div>
-          <div className="flex items-center justify-center" style={{ width: `${(1 / 24) * 100}%`, background: "#fcefc3", color: "#463a2e" }}>
+          <div className="flex items-center justify-center" style={{ width: `${(1 / 24) * 100}%`, background: "var(--ss-tod-normal-bg)", color: "var(--ss-tod-normal-ink)" }}>
             N
           </div>
-          <div className="flex items-center justify-center" style={{ width: `${(4 / 24) * 100}%`, background: "#eb4203", color: "#ffffff" }}>
+          <div className="flex items-center justify-center" style={{ width: `${(4 / 24) * 100}%`, background: "#E89B3C", color: "#141008" }}>
             Peak +20%
           </div>
-          <div className="flex items-center justify-center" style={{ width: `${(2 / 24) * 100}%`, background: "#fcefc3", color: "#463a2e" }}>
+          <div className="flex items-center justify-center" style={{ width: `${(2 / 24) * 100}%`, background: "var(--ss-tod-normal-bg)", color: "var(--ss-tod-normal-ink)" }}>
             N
           </div>
         </div>

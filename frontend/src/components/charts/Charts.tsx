@@ -125,7 +125,7 @@ export const Waterfall = memo(function Waterfall({ naive, real, factors }: { nai
             const yTop = y(Math.max(b.start, b.end));
             const yBot = y(Math.min(b.start, b.end));
             const bh = Math.max(4, yBot - yTop);
-            const fill = b.kind === "total" ? "#7a6650" : b.kind === "real" ? "#00cec8" : "#ff9c5f";
+            const fill = b.kind === "total" ? "var(--ss-wf-total)" : b.kind === "real" ? "var(--ss-wf-real)" : "var(--ss-wf-loss)";
             const isDim = hovered !== null && hovered !== i;
             const valLabel = b.kind === "loss" ? `−${inr(Math.abs(b.delta))}` : inr(b.end);
 
@@ -166,7 +166,7 @@ export const Waterfall = memo(function Waterfall({ naive, real, factors }: { nai
                   textAnchor="middle"
                   fontSize="12"
                   fontWeight="700"
-                  fill={b.kind === "loss" ? "#c43502" : b.kind === "real" ? "#007a76" : "var(--ss-text)"}
+                  fill={b.kind === "loss" ? "var(--ss-wf-loss-ink)" : b.kind === "real" ? "var(--ss-wf-real-ink)" : "var(--ss-text)"}
                 >
                   {valLabel}
                 </text>
@@ -182,14 +182,14 @@ export const Waterfall = memo(function Waterfall({ naive, real, factors }: { nai
       {/* Hover detail bar + Legend */}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3 text-xs" style={{ color: "var(--ss-text-muted)" }} aria-hidden>
         <div className="flex flex-wrap gap-4">
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#7a6650" }} />Calculator promise</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#ff9c5f" }} />Reduction factor</span>
-          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#00cec8" }} />Real savings</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--ss-wf-total)" }} />Calculator promise</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--ss-wf-loss)" }} />Reduction factor</span>
+          <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--ss-wf-real)" }} />Real savings</span>
         </div>
         {activeBar && (
           <span className="font-medium" style={{ color: "var(--ss-text)" }}>
             {activeBar.name}:{" "}
-            <strong style={{ color: activeBar.kind === "loss" ? "#c43502" : "#007a76" }}>
+            <strong style={{ color: activeBar.kind === "loss" ? "var(--ss-wf-loss-ink)" : "var(--ss-wf-real-ink)" }}>
               {activeBar.kind === "loss" ? `−${inr(Math.abs(activeBar.delta))}` : inr(activeBar.end)}
             </strong>
             {activeBar.kind === "loss" ? ` (leaves ${inr(activeBar.start)})` : ""}
@@ -222,8 +222,8 @@ export const MonthlyYieldChart = memo(function MonthlyYieldChart({ monthly }: { 
               <YAxis tickFormatter={(v: number) => num(v, 0)} tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => kwh(Number(v))} />
               <Legend wrapperStyle={{ fontSize: "12px", color: "var(--ss-text-secondary)" }} />
-              <Bar dataKey="clean" name="Clean panels" fill="#00cec8" radius={[3, 3, 0, 0]} />
-              <Bar dataKey="soiled" name="With dust" fill="#ff9c5f" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="clean" name="Clean panels" fill="var(--ss-chart-clean-bar)" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="soiled" name="With dust" fill="var(--ss-wf-loss)" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -253,8 +253,8 @@ export const ForecastCurve = memo(function ForecastCurve({ soiled, clean }: { so
               <YAxis tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => kwh(Number(v))} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Line dataKey="clean" name="If clean" stroke="#00cec8" strokeDasharray="4 3" dot={false} strokeWidth={2} />
-              <Line dataKey="soiled" name="Forecast with dust" stroke="#eb4203" strokeWidth={2.5} dot={false} />
+              <Line dataKey="clean" name="If clean" stroke="var(--ss-chart-clean)" strokeDasharray="4 3" dot={false} strokeWidth={2} />
+              <Line dataKey="soiled" name="Forecast with dust" stroke="var(--ss-chart-soiled)" strokeWidth={2.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -292,17 +292,17 @@ export const PlanStack = memo(function PlanStack({ hourly, contractDemand }: { h
               <YAxis tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => num(Number(v), 2)} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Area dataKey="base" name="Base load (kWh)" stackId="load" fill="#fcefc3" fillOpacity={0.95} stroke="#d4bc79" />
-              <Area dataKey="jobs" name="Shiftable jobs (kWh)" stackId="load" fill="#ff9c5f" fillOpacity={0.55} stroke="#ff9c5f" />
-              <Area dataKey="charge" name="Battery charging (kWh)" stackId="load" fill="#00cec8" fillOpacity={0.5} stroke="#00cec8" />
-              <Line dataKey="pv" name="Solar (kWh)" stroke="#e07b1a" strokeWidth={2.5} dot={false} />
-              <Line dataKey="grid" name="Grid import (kWh)" stroke="#1f1914" strokeWidth={1.8} dot={false} />
-              <Line dataKey="kva" name="Apparent power (kVA)" stroke="#eb4203" strokeWidth={2} strokeDasharray="4 3" dot={false} />
+              <Area dataKey="base" name="Base load (kWh)" stackId="load" fill="var(--ss-chart-base-fill)" fillOpacity={0.7} stroke="var(--ss-chart-base-stroke)" />
+              <Area dataKey="jobs" name="Shiftable jobs (kWh)" stackId="load" fill="#E89B3C" fillOpacity={0.46} stroke="var(--ss-chart-soiled)" />
+              <Area dataKey="charge" name="Battery charging (kWh)" stackId="load" fill="#19D272" fillOpacity={0.4} stroke="var(--ss-chart-clean)" />
+              <Line dataKey="pv" name="Solar (kWh)" stroke="var(--ss-chart-soiled)" strokeWidth={2.5} dot={false} />
+              <Line dataKey="grid" name="Grid import (kWh)" stroke="var(--ss-chart-grid-line)" strokeWidth={2} dot={false} />
+              <Line dataKey="kva" name="Apparent power (kVA)" stroke="var(--ss-chart-kva)" strokeWidth={2} strokeDasharray="4 3" dot={false} />
               <ReferenceLine
                 y={contractDemand}
-                stroke="#eb4203"
+                stroke="var(--ss-chart-kva)"
                 strokeWidth={2}
-                label={{ value: `Contract demand ${num(contractDemand)} kVA`, position: "insideTopRight", fill: "#eb4203", fontSize: 12 }}
+                label={{ value: `Contract demand ${num(contractDemand)} kVA`, position: "insideTopRight", fill: "var(--ss-chart-kva)", fontSize: 12 }}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -332,7 +332,7 @@ export const JobTimeline = memo(function JobTimeline({ jobs, starts }: { jobs: J
             </span>
             <div className="relative h-6 flex-1 overflow-hidden rounded-md border" style={{ background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)" }}>
               {/* Solar hours (09:00–17:00) */}
-              <div className="absolute inset-y-0" style={{ left: `${(9 / 24) * 100}%`, width: `${(8 / 24) * 100}%`, background: "#e3faf9" }} />
+              <div className="absolute inset-y-0" style={{ left: `${(9 / 24) * 100}%`, width: `${(8 / 24) * 100}%`, background: "var(--ss-job-solar-bg)" }} />
               {/* Allowed window */}
               <div
                 className="absolute inset-y-1 rounded-sm"
@@ -340,7 +340,7 @@ export const JobTimeline = memo(function JobTimeline({ jobs, starts }: { jobs: J
                 style={{
                   left: `${(j.window_start / 24) * 100}%`,
                   width: `${((j.window_end - j.window_start) / 24) * 100}%`,
-                  background: "rgba(122, 102, 80, 0.16)",
+                  background: "var(--ss-job-window-bg)",
                 }}
               />
               {/* Planned run */}
@@ -350,7 +350,7 @@ export const JobTimeline = memo(function JobTimeline({ jobs, starts }: { jobs: J
                 style={{
                   left: `${(s / 24) * 100}%`,
                   width: `${(j.duration_h / 24) * 100}%`,
-                  background: "#eb4203",
+                  background: "var(--ss-job-run-bg)",
                 }}
               />
             </div>
@@ -361,9 +361,9 @@ export const JobTimeline = memo(function JobTimeline({ jobs, starts }: { jobs: J
         );
       })}
       <div className="flex flex-wrap gap-4 pt-1 text-xs" style={{ color: "var(--ss-text-muted)" }} aria-hidden>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#eb4203" }} />Scheduled run</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "rgba(122, 102, 80, 0.25)" }} />Allowed window</span>
-        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border" style={{ background: "#e3faf9", borderColor: "#7ce8e4" }} />Solar hours (09:00–17:00)</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--ss-job-run-bg)" }} />Scheduled run</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "var(--ss-job-window-bg)" }} />Allowed window</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border" style={{ background: "var(--ss-job-solar-bg)", borderColor: "var(--ss-job-solar-border)" }} />Solar hours (09:00–17:00)</span>
       </div>
     </div>
   );

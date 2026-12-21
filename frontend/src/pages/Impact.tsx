@@ -30,17 +30,17 @@ export function Impact() {
               </div>
 
               <Card title="Solar fate: used on site vs exported">
-                <div className="flex h-4 w-full overflow-hidden rounded-full" style={{ background: "var(--th-cream)" }}>
-                  <div style={{ width: `${onSitePct}%`, background: "#00cec8" }} />
-                  <div style={{ width: `${100 - onSitePct}%`, background: "#ff9c5f" }} />
+                <div className="flex h-4 w-full overflow-hidden rounded-full" style={{ background: "var(--ss-surface-muted)" }}>
+                  <div style={{ width: `${onSitePct}%`, background: "var(--ss-battery)" }} />
+                  <div style={{ width: `${100 - onSitePct}%`, background: "var(--ss-solar)" }} />
                 </div>
                 <div className="mt-3 flex flex-wrap justify-between gap-2 text-xs" style={{ color: "var(--ss-text-secondary)" }}>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: "#00cec8" }} />
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--ss-battery)" }} />
                     On site: <strong>{num(onSitePct, 1)}%</strong> ({kwh(i.annual_on_site_solar_kwh)})
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: "#ff9c5f" }} />
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--ss-solar)" }} />
                     Exported: <strong>{num(100 - onSitePct, 1)}%</strong> ({kwh(i.annual_export_kwh)})
                   </span>
                 </div>

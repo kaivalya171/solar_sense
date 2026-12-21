@@ -30,7 +30,7 @@ export function Assumptions() {
             <>
               <div className="ss-card flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div
-                  className="inline-flex flex-wrap gap-1 rounded-lg border p-1"
+                  className="inline-flex shrink-0 flex-nowrap items-center gap-1 rounded-lg border p-1"
                   style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
                 >
                   {([
@@ -42,10 +42,10 @@ export function Assumptions() {
                       key={k}
                       type="button"
                       onClick={() => setFilter(k)}
-                      className="rounded-md px-3 py-1 text-xs font-semibold transition"
+                      className="whitespace-nowrap rounded-md px-3 py-1 text-xs transition"
                       style={filter === k
-                        ? { background: "var(--ss-surface)", color: "var(--ss-text)", boxShadow: "var(--ss-shadow-xs)" }
-                        : { color: "var(--ss-text-muted)", background: "transparent" }}
+                        ? { background: "var(--ss-sidebar-active)", color: "var(--ss-accent-ink)", fontWeight: 600 }
+                        : { color: "var(--ss-text-muted)", background: "transparent", fontWeight: 500 }}
                     >
                       {lbl}
                     </button>

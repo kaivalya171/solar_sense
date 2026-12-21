@@ -106,10 +106,10 @@ export function PlanPage() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setMetering(m)}
-                    className="rounded-md px-3 py-1.5 text-xs font-medium capitalize transition"
+                    className="rounded-md px-3 py-1.5 text-xs capitalize transition"
                     style={selected
-                      ? { background: "var(--ss-surface)", color: "var(--ss-text)", boxShadow: "var(--ss-shadow-xs)" }
-                      : { color: "var(--ss-text-muted)", background: "transparent" }}
+                      ? { background: "var(--ss-sidebar-active)", color: "var(--ss-accent-ink)", fontWeight: 600 }
+                      : { color: "var(--ss-text-muted)", background: "transparent", fontWeight: 500 }}
                   >
                     {m.replace("_", " ")}
                   </button>

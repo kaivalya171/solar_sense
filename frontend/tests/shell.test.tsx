@@ -47,6 +47,21 @@ describe("layout shell", () => {
     const nav = screen.getByRole("navigation", { name: "Main" });
     expect(nav.querySelectorAll("a")).toHaveLength(8);
   });
+
+  it("toggles between beige light mode and dark mode", async () => {
+    localStorage.removeItem("solarsense_appearance");
+    document.documentElement.classList.remove("ss-dark");
+    mockApi();
+    render(<MemoryRouter><App /></MemoryRouter>);
+    const btn = screen.getByRole("button", { name: "Switch to dark mode" });
+    expect(btn).toHaveAttribute("aria-pressed", "false");
+    expect(document.documentElement.classList.contains("ss-dark")).toBe(false);
+
+    await userEvent.click(btn);
+    expect(screen.getByRole("button", { name: "Switch to light mode" })).toHaveAttribute("aria-pressed", "true");
+    expect(document.documentElement.classList.contains("ss-dark")).toBe(true);
+    expect(localStorage.getItem("solarsense_appearance")).toBe("dark");
+  });
 });
 
 describe("ErrorBanner and client", () => {
