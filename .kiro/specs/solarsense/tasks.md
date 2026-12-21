@@ -371,7 +371,7 @@ The backend is Python 3.12 (FastAPI, pvlib, PuLP with HiGHS, Strands Agents on A
   - _Depends: 2.2, 11.1, 11.3_
   - _Requirements: 2.1, 2.5, 2.7, 2.9_
 
-- [ ] 11.5 (P) Implement the Rules_Agent explanation
+- [x] 11.5 (P) Implement the Rules_Agent explanation
   - Give the agent a tool returning the selected rules and pass its explanation through the Number_Guard against the rule values
   - Add the tariff explanation endpoint, returning 503 when the model is unavailable
   - Done when a mocked-model test shows an invented rate rejected and the marked integration test returns an explanation that passes the guard
