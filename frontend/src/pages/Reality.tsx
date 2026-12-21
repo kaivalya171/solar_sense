@@ -21,6 +21,7 @@ export function Reality() {
         {(r) => {
           const gap = r.naive_estimate_inr - r.real_savings_inr;
           const keepPct = r.naive_estimate_inr > 0 ? Math.min(100, Math.max(0, (r.real_savings_inr / r.naive_estimate_inr) * 100)) : 0;
+          const maxFactor = Math.max(...r.factors.map((f) => f.amount_inr), 1);
           return (
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -39,12 +40,12 @@ export function Reality() {
                 <Stat
                   label="Gap"
                   tone="danger"
-                  value={inr(gap)}
+                  value={<span style={{ color: "var(--ss-danger)" }}>{inr(gap)}</span>}
                   note={
                     <div className="space-y-1.5">
                       <span>{pct(gap / r.naive_estimate_inr)} of the promise</span>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full" style={{ background: "var(--ss-surface-muted)" }}>
-                        <div className="h-full rounded-full" style={{ width: `${keepPct}%`, background: "var(--ss-battery)" }} />
+                      <div className="h-2 w-full overflow-hidden rounded-full" style={{ background: "var(--th-cream)" }}>
+                        <div className="h-full rounded-full" style={{ width: `${keepPct}%`, background: "#00cec8" }} />
                       </div>
                     </div>
                   }
@@ -53,25 +54,33 @@ export function Reality() {
 
               <Card title="Where the promised savings go">
                 <Waterfall naive={r.naive_estimate_inr} real={r.real_savings_inr} factors={r.factors} />
-                <ul className="mt-4 divide-y text-sm" style={{ borderColor: "var(--ss-border)" }}>
-                  {r.factors.map((f) => (
-                    <li
-                      key={f.key}
-                      className="flex flex-col gap-1 py-2.5 sm:flex-row sm:items-center sm:gap-4"
-                      style={{ borderColor: "var(--ss-border)" }}
-                    >
-                      <span className="shrink-0 font-semibold sm:w-44" style={{ color: "var(--ss-text)" }}>
-                        {f.label}
-                      </span>
-                      <span className="ss-tabular shrink-0 font-semibold sm:w-24 sm:text-right" style={{ color: "var(--ss-danger)" }}>
-                        −{inr(f.amount_inr)}
-                      </span>
-                      <span className="text-xs leading-relaxed sm:text-sm" style={{ color: "var(--ss-text-muted)" }}>
-                        {f.explanation}
-                        {f.key === "soiling" && <AssumptionLabel />}
-                      </span>
-                    </li>
-                  ))}
+                <ul className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {r.factors.map((f) => {
+                    const barW = Math.max(6, (f.amount_inr / maxFactor) * 100);
+                    return (
+                      <li
+                        key={f.key}
+                        className="rounded-xl border p-3.5"
+                        style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
+                      >
+                        <div className="flex items-baseline justify-between gap-2">
+                          <span className="text-sm font-semibold" style={{ color: "var(--ss-text)" }}>
+                            {f.label}
+                          </span>
+                          <span className="ss-tabular text-sm font-bold" style={{ color: "var(--ss-danger)" }}>
+                            −{inr(f.amount_inr)}
+                          </span>
+                        </div>
+                        <div className="my-2 h-1.5 w-full overflow-hidden rounded-full" style={{ background: "var(--ss-surface)" }}>
+                          <div className="h-full rounded-full" style={{ width: `${barW}%`, background: "#ff9c5f" }} />
+                        </div>
+                        <p className="text-xs leading-relaxed" style={{ color: "var(--ss-text-muted)" }}>
+                          {f.explanation}
+                          {f.key === "soiling" && <AssumptionLabel />}
+                        </p>
+                      </li>
+                    );
+                  })}
                 </ul>
               </Card>
               <Attribution sources={r.attribution} />
@@ -85,7 +94,7 @@ export function Reality() {
           {(y) => (
             <>
               <p className="mb-3 text-sm" style={{ color: "var(--ss-text-muted)" }}>
-                Annual: {kwh(y.annual_clean_kwh)} clean, {kwh(y.annual_soiled_kwh)} with dust ({pct(1 - y.annual_soiled_kwh / y.annual_clean_kwh)} lost).
+                Annual: <strong>{kwh(y.annual_clean_kwh)}</strong> clean, <strong>{kwh(y.annual_soiled_kwh)}</strong> with dust ({pct(1 - y.annual_soiled_kwh / y.annual_clean_kwh)} lost).
               </p>
               <MonthlyYieldChart monthly={y.monthly} />
             </>

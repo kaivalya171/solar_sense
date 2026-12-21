@@ -29,7 +29,7 @@ export function BillUpload({ disabled, onExtracted }: { disabled: boolean; onExt
         </p>
       ) : (
         <div
-          className="rounded-xl border border-dashed p-4 text-sm sm:p-5"
+          className="rounded-lg border border-dashed p-4 text-sm sm:p-5"
           style={{ borderColor: "var(--ss-border-strong)", background: "var(--ss-surface-muted)" }}
         >
           <input

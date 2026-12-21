@@ -23,6 +23,8 @@ function ruleValue(kind: string, body: unknown): string {
   return Object.entries(body as Record<string, unknown>).map(([k, v]) => `${k.replaceAll("_", " ")}: ${String(v)}`).join("; ");
 }
 
+const BILL_COLORS = ["#eb4203", "#ff9c5f", "#00cec8", "#d4bc79", "#b84c0e", "#007a76"];
+
 export function Tariff({ aiDown = false }: { aiDown?: boolean }) {
   const { siteId } = useSite();
   const [month, setMonth] = useState(5);
@@ -36,6 +38,29 @@ export function Tariff({ aiDown = false }: { aiDown?: boolean }) {
         subtitle="The tariff rules that apply to this site, each with the clause it comes from. Values marked Unverified still need checking against the RERC order."
       />
       <RulesExplanation siteId={siteId} disabled={aiDown} />
+
+      <Card title="Daily Time-of-Day rate windows">
+        <div className="flex h-9 w-full overflow-hidden rounded-lg border text-xs font-semibold" style={{ borderColor: "var(--ss-border-strong)" }}>
+          <div className="flex items-center justify-center" style={{ width: `${(9 / 24) * 100}%`, background: "#fcefc3", color: "#463a2e" }}>
+            Normal
+          </div>
+          <div className="flex items-center justify-center" style={{ width: `${(8 / 24) * 100}%`, background: "#00cec8", color: "#06302f" }}>
+            Solar −20%
+          </div>
+          <div className="flex items-center justify-center" style={{ width: `${(1 / 24) * 100}%`, background: "#fcefc3", color: "#463a2e" }}>
+            N
+          </div>
+          <div className="flex items-center justify-center" style={{ width: `${(4 / 24) * 100}%`, background: "#eb4203", color: "#ffffff" }}>
+            Peak +20%
+          </div>
+          <div className="flex items-center justify-center" style={{ width: `${(2 / 24) * 100}%`, background: "#fcefc3", color: "#463a2e" }}>
+            N
+          </div>
+        </div>
+        <div className="ss-tabular mt-1.5 flex justify-between text-xs" style={{ color: "var(--ss-text-muted)" }}>
+          <span>00:00</span><span>09:00</span><span>17:00</span><span>18:00</span><span>22:00</span><span>24:00</span>
+        </div>
+      </Card>
 
       <Card title="Applicable tariff rules">
         <Loaded data={rules} action="Loading tariff rules" retry={retryRules}>
@@ -76,29 +101,48 @@ export function Tariff({ aiDown = false }: { aiDown?: boolean }) {
           </select>
         </label>
         <Loaded data={bill} action="Computing the bill" retry={retryBill}>
-          {(b) => (
-            <div className="ss-table-wrap">
-              <table className="ss-table">
-                <thead><tr><th>Line</th><th style={{ textAlign: "right" }}>Quantity</th><th style={{ textAlign: "right" }}>Amount</th><th>Source</th></tr></thead>
-                <tbody>
-                  {b.lines.map((l, i) => (
-                    <tr key={`${l.rule_id}-${i}`}>
-                      <td style={{ color: "var(--ss-text)" }}>{l.description}</td>
-                      <td className="ss-tabular" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{num(l.quantity)} {l.unit}</td>
-                      <td className="ss-tabular font-medium" style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--ss-text)" }}>{inr(l.amount_inr)}</td>
-                      <td><CitationChip citation={l.citation} /></td>
-                    </tr>
-                  ))}
-                  <tr style={{ borderTop: "2px solid var(--ss-border-strong)" }}>
-                    <td className="font-bold" style={{ color: "var(--ss-text)" }}>Total</td>
-                    <td />
-                    <td className="ss-tabular font-bold" style={{ textAlign: "right", color: "var(--ss-solar)" }}>{inr(b.total_inr)}</td>
-                    <td />
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
+          {(b) => {
+            const positiveLines = b.lines.filter((l) => l.amount_inr > 0);
+            return (
+              <div className="space-y-4">
+                {b.total_inr > 0 && positiveLines.length > 0 && (
+                  <div className="flex h-3 w-full overflow-hidden rounded-full" style={{ background: "var(--ss-surface-muted)" }} aria-hidden>
+                    {positiveLines.map((l, idx) => (
+                      <div
+                        key={`${l.rule_id}-${idx}`}
+                        title={`${l.description}: ${inr(l.amount_inr)}`}
+                        style={{
+                          width: `${(l.amount_inr / b.total_inr) * 100}%`,
+                          background: BILL_COLORS[idx % BILL_COLORS.length],
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
+                <div className="ss-table-wrap">
+                  <table className="ss-table">
+                    <thead><tr><th>Line</th><th style={{ textAlign: "right" }}>Quantity</th><th style={{ textAlign: "right" }}>Amount</th><th>Source</th></tr></thead>
+                    <tbody>
+                      {b.lines.map((l, i) => (
+                        <tr key={`${l.rule_id}-${i}`}>
+                          <td style={{ color: "var(--ss-text)" }}>{l.description}</td>
+                          <td className="ss-tabular" style={{ textAlign: "right", whiteSpace: "nowrap" }}>{num(l.quantity)} {l.unit}</td>
+                          <td className="ss-tabular font-medium" style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--ss-text)" }}>{inr(l.amount_inr)}</td>
+                          <td><CitationChip citation={l.citation} /></td>
+                        </tr>
+                      ))}
+                      <tr style={{ borderTop: "2px solid var(--ss-border-strong)" }}>
+                        <td className="font-bold" style={{ color: "var(--ss-text)" }}>Total</td>
+                        <td />
+                        <td className="ss-tabular font-bold" style={{ textAlign: "right", color: "var(--ss-solar)" }}>{inr(b.total_inr)}</td>
+                        <td />
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            );
+          }}
         </Loaded>
       </Card>
     </div>

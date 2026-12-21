@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import type { Battery, BillExtraction, Job, SiteProfile, SiteProfileInput, SiteSummary } from "../api/types";
 import { useApi } from "../api/useApi";
@@ -106,7 +107,7 @@ export function ProfileForm({ initial, onConfirm, submitLabel = "Confirm profile
               className="ss-input ss-tabular px-2"
               type="number"
               step="any"
-              value={d.monthly_units?.[i] ?? ""}
+              value={d.monthly_units?.[i] === undefined || Number.isNaN(d.monthly_units[i]) ? "" : d.monthly_units[i]}
               onChange={(e) => {
                 const units = [...(d.monthly_units ?? [])];
                 while (units.length < 12) units.push(Number.NaN);
@@ -139,19 +140,22 @@ export function ProfileForm({ initial, onConfirm, submitLabel = "Confirm profile
       )}
 
       <fieldset>
-        <legend className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-load)" }}>Deferrable loads</legend>
+        <legend className="mb-1 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-solar)" }}>Deferrable loads</legend>
+        <p className="mb-2 text-xs" style={{ color: "var(--ss-text-muted)" }}>
+          Appliances whose start time can shift inside their allowed window to use solar power and avoid peak rates.
+        </p>
         <div className="ss-table-wrap">
-          <table className="ss-table" style={{ minWidth: "680px" }}>
+          <table className="ss-table" style={{ minWidth: "740px" }}>
             <thead>
-              <tr><th>Name</th><th>kW</th><th>Hours</th><th>Window from</th><th>Window to</th><th>Usual start</th><th>Power factor</th></tr>
+              <tr><th style={{ minWidth: "10rem" }}>Name</th><th>kW</th><th>Hours</th><th>Window from</th><th>Window to</th><th>Usual start</th><th>Power factor</th></tr>
             </thead>
             <tbody>
               {d.jobs.map((j, i) => (
                 <tr key={j.job_id}>
-                  <td><input aria-label={`Job ${i + 1} name`} className="ss-input" value={j.name} onChange={(e) => setJob(i, "name", e.target.value)} /></td>
+                  <td><input aria-label={`Job ${i + 1} name`} className="ss-input" style={{ minWidth: "9.5rem" }} value={j.name} onChange={(e) => setJob(i, "name", e.target.value)} /></td>
                   {(["kw", "duration_h", "window_start", "window_end", "usual_start", "power_factor"] as const).map((k) => (
                     <td key={k}>
-                      <input aria-label={`${j.name} ${k}`} className="ss-input ss-tabular" type="number" step="any" value={j[k]} onChange={(e) => setJob(i, k, Number(e.target.value))} />
+                      <input aria-label={`${j.name} ${k}`} className="ss-input ss-tabular" style={{ minWidth: "4.5rem" }} type="number" step="any" value={Number.isNaN(j[k]) ? "" : j[k]} onChange={(e) => setJob(i, k, Number(e.target.value))} />
                     </td>
                   ))}
                 </tr>
@@ -164,7 +168,14 @@ export function ProfileForm({ initial, onConfirm, submitLabel = "Confirm profile
       {errors.request && <p className="text-sm" style={{ color: "var(--ss-danger)" }}>{errors.request}</p>}
       <div className="flex flex-wrap items-center gap-3">
         <button type="submit" className="ss-btn-primary">{submitLabel}</button>
-        {saved && <span className="text-sm font-medium" style={{ color: "var(--ss-battery)" }}>Profile confirmed.</span>}
+        {saved && (
+          <div className="flex flex-wrap items-center gap-3 text-sm" role="status">
+            <span className="font-medium" style={{ color: "var(--ss-battery)" }}>Profile confirmed.</span>
+            <Link to="/reality" className="font-semibold underline" style={{ color: "var(--ss-accent)" }}>
+              See real savings →
+            </Link>
+          </div>
+        )}
       </div>
     </form>
   );
@@ -187,31 +198,13 @@ export function draftFromBill(b: BillExtraction, template: SiteProfile | null): 
   };
 }
 
-const GUIDE_KEY = "solarsense-onboard-guide-dismissed";
-
 export function Onboard({ aiDown = false }: { aiDown?: boolean }) {
   const { siteId, setSiteId } = useSite();
   const [tick, setTick] = useState(0);
-  const [showGuide, setShowGuide] = useState(() => {
-    try {
-      return window.localStorage.getItem(GUIDE_KEY) !== "1";
-    } catch {
-      return true;
-    }
-  });
   const [sites, retrySites] = useApi(() => api.get<SiteSummary[]>("/sites"), [tick]);
   const [profile, retryProfile] = useApi(() => api.get<SiteProfile>(`/sites/${siteId}`), [siteId]);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [fromBill, setFromBill] = useState<Draft | null>(null);
-
-  const dismissGuide = () => {
-    setShowGuide(false);
-    try {
-      window.localStorage.setItem(GUIDE_KEY, "1");
-    } catch {
-      /* ignore storage errors */
-    }
-  };
 
   async function confirmNew(d: Draft): Promise<Record<string, string> | null> {
     const r = await api.post<{ site_id: string; data_site_id: string }>("/sites", { name: "Site from bill", profile: d });
@@ -237,36 +230,6 @@ export function Onboard({ aiDown = false }: { aiDown?: boolean }) {
         title="Onboard"
         subtitle="Pick a demo site or upload a bill, then check and confirm every field. SolarSense uses a profile only after you confirm it."
       />
-      {showGuide && (
-        <section
-          className="ss-card"
-          aria-label="Quick start"
-          style={{ borderColor: "var(--ss-solar-border)", background: "var(--ss-solar-soft)" }}
-        >
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-solar)" }}>
-              3 quick steps to your real savings
-            </span>
-            <button type="button" className="ss-btn-ghost" onClick={dismissGuide}>
-              Dismiss
-            </button>
-          </div>
-          <ol className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
-            <li className="rounded-lg border p-2.5" style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface)" }}>
-              <strong style={{ color: "var(--ss-text)" }}>1. Pick site or scan bill</strong>
-              <p className="mt-0.5" style={{ color: "var(--ss-text-muted)" }}>Choose Jaipur or Ajmer below, or upload a JVVNL/AVVNL bill (never stored).</p>
-            </li>
-            <li className="rounded-lg border p-2.5" style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface)" }}>
-              <strong style={{ color: "var(--ss-text)" }}>2. Check Reality gap</strong>
-              <p className="mt-0.5" style={{ color: "var(--ss-text-muted)" }}>See how dust, slabs, ToD rates and export caps affect promised savings.</p>
-            </li>
-            <li className="rounded-lg border p-2.5" style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface)" }}>
-              <strong style={{ color: "var(--ss-text)" }}>3. Approve tomorrow&apos;s plan</strong>
-              <p className="mt-0.5" style={{ color: "var(--ss-text-muted)" }}>Shift pumps &amp; heaters into solar hours safely below contract demand.</p>
-            </li>
-          </ol>
-        </section>
-      )}
       <Card title="Site">
         <Loaded data={sites} action="Loading sites" retry={retrySites}>
           {(list) => (
@@ -280,10 +243,10 @@ export function Onboard({ aiDown = false }: { aiDown?: boolean }) {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setSiteId(s.site_id)}
-                    className="rounded-xl border px-4 py-3 text-left text-sm transition"
+                    className="rounded-lg border px-4 py-3 text-left text-sm transition"
                     style={selected
-                      ? { borderColor: "var(--ss-solar-border)", background: "var(--ss-solar-soft)" }
-                      : { borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
+                      ? { borderColor: "var(--ss-accent)", background: "var(--ss-accent-soft)" }
+                      : { borderColor: "var(--ss-border)", background: "var(--ss-surface)" }}
                   >
                     <div className="font-semibold" style={{ color: "var(--ss-text)" }}>{s.name}</div>
                     <div className="mt-0.5 text-xs" style={{ color: "var(--ss-text-muted)" }}>{s.discom} · {s.category} · {s.city}</div>

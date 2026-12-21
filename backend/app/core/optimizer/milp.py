@@ -171,9 +171,9 @@ def _build(inp: PlanInput, slack: bool) -> tuple[pulp.LpProblem, dict]:
     prob = pulp.LpProblem("solarsense_day_ahead", pulp.LpMinimize)
     v = lambda name, **kw: {h: prob.add_variable(f"{name}_{h}", lowBound=0, **kw) for h in hs}  # noqa: E731
     imp, exp, cur = v("imp"), v("exp"), v("cur")
-    # Importing and exporting in the same hour only pays when an export is worth more than an
-    # import; only then are grid-mode binaries needed.
-    need_grid_mode = any(inp.export_rate[h] > inp.import_rate[h] for h in hs)
+    # Importing and exporting in the same hour only pays (or ties) when an export is worth at
+    # least as much as an import; forbid degenerate simultaneous flow with grid-mode binaries.
+    need_grid_mode = any(inp.export_rate[h] >= inp.import_rate[h] - 1e-9 for h in hs)
     grid_mode = v("grid", cat="Binary") if need_grid_mode else None
     bat = useful_battery(inp)
     if bat is not None:

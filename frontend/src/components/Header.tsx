@@ -2,8 +2,8 @@ import { NavLink } from "react-router-dom";
 import { api } from "../api/client";
 import type { Status } from "../api/types";
 import { useApi, type Loadable } from "../api/useApi";
+
 import { useSite } from "../state/SiteContext";
-import { useTheme } from "../state/ThemeContext";
 
 export const PAGES = [
   { path: "/onboard", label: "Onboard" },
@@ -20,26 +20,15 @@ export function useServiceStatus() {
   return useApi(() => api.get<Status>("/status"), []);
 }
 
-function SunMark() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="12" cy="12" r="4" />
-      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-    </svg>
-  );
-}
-
 export function Header({ status }: { status: Loadable<Status> }) {
   const { siteId } = useSite();
-  const { theme, toggleTheme } = useTheme();
-
-  let dotColor = "var(--ss-text-muted)";
+  let dotColor = "#b5a07a";
   let text = "Checking service…";
   if (status.state === "ready") {
-    dotColor = status.data.llm_available ? "var(--ss-battery)" : "var(--ss-warning)";
+    dotColor = status.data.llm_available ? "#00cec8" : "#ff9c5f";
     text = status.data.llm_available ? "API connected" : "API connected · AI unavailable";
   } else if (status.state === "failed") {
-    dotColor = "var(--ss-danger)";
+    dotColor = "#eb4203";
     text = "Service unreachable";
   }
 
@@ -47,16 +36,9 @@ export function Header({ status }: { status: Loadable<Status> }) {
     <header className="ss-sidebar">
       <div className="ss-brand-row">
         <NavLink to="/" className="ss-brand">
-          <span className="ss-brand-mark"><SunMark /></span>
+          <span className="ss-brand-dot" aria-hidden="true" />
           <span>SolarSense</span>
         </NavLink>
-      </div>
-
-      <div className="ss-site-pill">
-        <span style={{ color: "var(--ss-text-muted)" }}>Active site</span>
-        <span className="truncate font-semibold" style={{ color: "var(--ss-text)" }}>
-          {siteId.replaceAll("_", " ")}
-        </span>
       </div>
 
       <nav aria-label="Main" className="ss-nav">
@@ -72,18 +54,14 @@ export function Header({ status }: { status: Loadable<Status> }) {
       </nav>
 
       <div className="ss-sidebar-footer">
-        <button
-          type="button"
-          onClick={toggleTheme}
-          className="ss-theme-btn ss-theme-toggle"
-          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-        >
-          <span className="ss-theme-label">Theme</span>
-          <span style={{ color: "var(--ss-solar)" }}>{theme === "dark" ? "Obsidian" : "Sandstone"}</span>
-        </button>
-        <div className="ss-status-chip ss-status-footer" data-testid="service-status">
-          <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: dotColor }} aria-hidden />
-          <span className="ss-status-label">{text}</span>
+        <div className="space-y-1.5">
+          <div className="hidden text-xs font-medium lg:block" style={{ color: "var(--ss-sidebar-muted)" }}>
+            Site: <span style={{ color: "var(--ss-text)" }}>{siteId.replaceAll("_", " ")}</span>
+          </div>
+          <div className="ss-status-line" data-testid="service-status">
+            <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: dotColor }} aria-hidden />
+            <span className="ss-status-label">{text}</span>
+          </div>
         </div>
       </div>
     </header>

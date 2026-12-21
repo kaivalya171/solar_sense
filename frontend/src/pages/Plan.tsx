@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import type { Alert, Infeasible, MeteringType, Plan as StoredPlan, PlanResult, SiteProfile } from "../api/types";
 import { useApi } from "../api/useApi";
@@ -23,10 +23,22 @@ export function PlanPage() {
   const { siteId } = useSite();
   const [profile] = useApi(() => api.get<SiteProfile>(`/sites/${siteId}`), [siteId]);
   const [packCost, setPackCost] = useState<number | null>(null);
+  const [debouncedPackCost, setDebouncedPackCost] = useState<number | null>(null);
   const [metering, setMetering] = useState<MeteringType | null>(null);
-  const overrides = { battery_pack_cost_inr: packCost, metering_type: metering };
-  const [preview, retryPreview] = useApi(() => api.post<Preview>("/plan/preview", { site_id: siteId, ...overrides }), [siteId, packCost, metering]);
-  const [reference] = useApi(() => api.post<Preview>("/plan/preview", { site_id: siteId }), [siteId]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setDebouncedPackCost(packCost), 120);
+    return () => window.clearTimeout(id);
+  }, [packCost]);
+
+  const hasOverrides = debouncedPackCost !== null || metering !== null;
+  const overrides = { battery_pack_cost_inr: debouncedPackCost, metering_type: metering };
+  const [preview, retryPreview] = useApi(() => api.post<Preview>("/plan/preview", { site_id: siteId, ...overrides }), [siteId, debouncedPackCost, metering]);
+  // Avoid solving the exact same baseline plan twice on initial load.
+  const [reference] = useApi(
+    () => (hasOverrides ? api.post<Preview>("/plan/preview", { site_id: siteId }) : Promise.resolve({ ok: true as const, data: null })),
+    [siteId, hasOverrides],
+  );
   const [tick, setTick] = useState(0);
   const refresh = () => setTick((t) => t + 1);
   const [plans, retryPlans] = useApi(() => api.get<StoredPlan[]>(`/plans?site_id=${siteId}`), [siteId, tick]);
@@ -44,7 +56,7 @@ export function PlanPage() {
     refresh();
   }
 
-  const ref = reference.state === "ready" && reference.data.feasible ? reference.data : null;
+  const ref = reference.state === "ready" && reference.data && reference.data.feasible ? reference.data : null;
   const battery = profile.state === "ready" ? profile.data.battery : null;
   const currentMetering = profile.state === "ready" ? profile.data.metering_type : "net";
 
@@ -80,7 +92,7 @@ export function PlanPage() {
               Metering type
             </legend>
             <div
-              className="inline-flex flex-wrap gap-1 rounded-xl border p-1"
+              className="inline-flex flex-wrap gap-1 rounded-lg border p-1"
               style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
               role="radiogroup"
               aria-label="Metering type"
@@ -94,10 +106,10 @@ export function PlanPage() {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setMetering(m)}
-                    className="rounded-lg px-3 py-1.5 text-xs font-semibold capitalize transition"
+                    className="rounded-md px-3 py-1.5 text-xs font-medium capitalize transition"
                     style={selected
-                      ? { background: "var(--ss-solar)", color: "var(--ss-solar-ink)" }
-                      : { color: "var(--ss-text-secondary)", background: "transparent" }}
+                      ? { background: "var(--ss-surface)", color: "var(--ss-text)", boxShadow: "var(--ss-shadow-xs)" }
+                      : { color: "var(--ss-text-muted)", background: "transparent" }}
                   >
                     {m.replace("_", " ")}
                   </button>
@@ -187,7 +199,7 @@ export function PlanPage() {
                 {[...list].reverse().map((pl) => (
                   <li
                     key={pl.plan_id}
-                    className="rounded-xl border p-3.5 text-sm"
+                    className="rounded-lg border p-3.5 text-sm"
                     style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -195,8 +207,13 @@ export function PlanPage() {
                       <span className={`ss-badge ${STATE_BADGE[pl.state]}`}>{pl.state}</span>
                     </div>
                     <div className="mt-1 text-xs" style={{ color: "var(--ss-text-muted)" }}>{pl.reason}</div>
-                    <div className="ss-tabular mt-1.5 text-xs" style={{ color: "var(--ss-text-secondary)" }}>
-                      {Object.entries(pl.job_starts).map(([j, s]) => `${j.replaceAll("_", " ")} ${hour(s)}`).join(" · ")} · {inr(pl.plan_cost_inr)}
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {Object.entries(pl.job_starts).map(([j, s]) => (
+                        <span key={j} className="ss-badge ss-badge-neutral ss-tabular">
+                          {j.replaceAll("_", " ")} · {hour(s)}
+                        </span>
+                      ))}
+                      <span className="ss-badge ss-badge-info ss-tabular">{inr(pl.plan_cost_inr)}</span>
                     </div>
                     {pl.state === "Proposed" && (
                       <div className="mt-2.5 flex gap-2">
@@ -227,11 +244,11 @@ export function PlanPage() {
 
         <Card title="Alerts">
           <div
-            className="mb-3 rounded-xl border border-dashed p-3 text-sm"
-            style={{ borderColor: "var(--ss-border-strong)", background: "var(--ss-surface-muted)" }}
+            className="mb-3 rounded-lg border p-3 text-sm"
+            style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)" }}
           >
-            <div className="mb-2 text-xs font-semibold uppercase tracking-wide" style={{ color: "var(--ss-text-secondary)" }}>
-              Demo: Inject cloud
+            <div className="mb-2 text-xs font-medium" style={{ color: "var(--ss-text-secondary)" }}>
+              Cloud simulation (demo)
             </div>
             <div className="flex flex-wrap items-end gap-3 text-xs">
               <label>
@@ -253,7 +270,7 @@ export function PlanPage() {
               <button
                 type="button"
                 disabled={busy}
-                className="ss-btn-ghost"
+                className="ss-btn-danger"
                 onClick={() => act("Injecting cloud", () => api.post("/demo/inject-cloud", {
                   site_id: siteId,
                   fraction: cloud.fraction,

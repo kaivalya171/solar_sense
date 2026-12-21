@@ -169,13 +169,18 @@ async def chat_events(agent: Agent, trace: ToolTrace, context: dict, message: st
                       on_done) -> AsyncIterator[str]:
     message_id = uuid.uuid4().hex[:12]
     text = ""
+    result_text = ""
     try:
         async for event in agent.stream_async(message):
-            delta = event.get("data") if isinstance(event, dict) else None
-            if delta:
-                text += delta
-                yield _sse({"type": "delta", "text": delta})
-        final = text.strip()
+            if isinstance(event, dict):
+                delta = event.get("data")
+                if delta:
+                    text += delta
+                    yield _sse({"type": "delta", "text": delta})
+                if "result" in event and event["result"] is not None:
+                    result_text = str(event["result"]).strip()
+        # Use the final completed AgentResult when available so aborted fallback/retry fragments are replaced.
+        final = result_text or text.strip()
         allowed = allowed_numbers([*trace.results, context], message)
         verdict = check(final, allowed)
         if not verdict.ok:

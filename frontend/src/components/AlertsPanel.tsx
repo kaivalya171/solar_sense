@@ -6,12 +6,6 @@ const LABEL: Record<Alert["kind"], string> = {
   plan_approved: "Plan approved",
 };
 
-const ICON: Record<Alert["kind"], string> = {
-  penalty_warning: "▲",
-  replan: "↻",
-  plan_approved: "✓",
-};
-
 const TONE: Record<Alert["kind"], { bg: string; border: string; fg: string }> = {
   penalty_warning: { bg: "var(--ss-danger-soft)", border: "var(--ss-danger-border)", fg: "var(--ss-danger)" },
   replan: { bg: "var(--ss-warning-soft)", border: "var(--ss-warning-border)", fg: "var(--ss-warning)" },
@@ -23,7 +17,7 @@ export function AlertsPanel({ alerts }: { alerts: Alert[] }) {
     return (
       <div className="ss-empty">
         <p className="font-medium" style={{ color: "var(--ss-text-secondary)" }}>No alerts yet.</p>
-        <p className="mt-1">Try <strong>Inject cloud</strong> above to see a live penalty warning and replan flow.</p>
+        <p className="mt-1">Run the cloud simulation above to preview a penalty warning and replan.</p>
       </div>
     );
   }
@@ -34,12 +28,11 @@ export function AlertsPanel({ alerts }: { alerts: Alert[] }) {
         return (
           <li
             key={a.alert_id}
-            className="rounded-xl border px-3.5 py-2.5 text-sm"
+            className="rounded-lg border px-3.5 py-2.5 text-sm"
             style={{ background: tone.bg, borderColor: tone.border, color: "var(--ss-text)" }}
           >
-            <div className="mb-0.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide" style={{ color: tone.fg }}>
-              <span aria-hidden="true">{ICON[a.kind]}</span>
-              <span>{LABEL[a.kind]}</span>
+            <div className="mb-0.5 text-xs font-semibold" style={{ color: tone.fg }}>
+              {LABEL[a.kind]}
             </div>
             <div className="whitespace-pre-line text-xs leading-relaxed" style={{ color: "var(--ss-text-secondary)" }}>
               {a.message}

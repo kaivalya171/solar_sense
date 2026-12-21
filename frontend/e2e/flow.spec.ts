@@ -99,7 +99,7 @@ test.describe("Solar Advisor (needs Bedrock)", () => {
     await page.getByLabel("Ask the Solar Advisor").fill(q);
     await page.getByRole("button", { name: "Send" }).click();
     const reply = page.getByTestId("assistant-message").last();
-    await expect(reply.getByRole("button", { name: "Helpful" })).toBeVisible({ timeout: 90_000 });
+    await expect(reply.getByRole("button", { name: "Helpful", exact: true })).toBeVisible({ timeout: 90_000 });
     return reply;
   }
 
@@ -108,10 +108,10 @@ test.describe("Solar Advisor (needs Bedrock)", () => {
     await page.goto("/advisor");
     await expect(await ask(page, "Should I run the borewell pump at 1 pm or 7 pm?")).toContainText(/pump/i);
     await expect(await ask(page, "Why is my bill high in May?")).toContainText(/May/);
-    await expect((await ask(page, "What if I add a 5 kWh battery?")).getByTestId("what-if-card")).toBeVisible();
-    await expect((await ask(page, "How should I clean my panels safely?")).getByRole("link", { name: /Guide:/ })).toBeVisible();
+    await expect((await ask(page, "What if I add a 5 kWh battery?")).getByTestId("what-if-card").first()).toBeVisible();
+    await expect((await ask(page, "How should I clean my panels safely?")).getByRole("link", { name: /Guide:/ }).first()).toBeVisible();
     const proposal = await ask(page, "Please move the borewell pump to 11 am tomorrow.");
-    await proposal.getByTestId("plan-card").getByRole("button", { name: "Approve" }).click();
+    await proposal.getByTestId("plan-card").first().getByRole("button", { name: "Approve" }).click();
     await expect(proposal.getByRole("status")).toContainText("Plan approved.");
   });
 });

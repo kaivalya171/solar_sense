@@ -1,3 +1,4 @@
+import { memo, useMemo } from "react";
 import {
   Area,
   Bar,
@@ -22,44 +23,53 @@ const H = Array.from({ length: 24 }, (_, h) => h);
 
 const tooltipStyle = {
   backgroundColor: "var(--ss-chart-tooltip-bg)",
-  borderColor: "var(--ss-border-strong)",
-  borderRadius: "10px",
+  borderColor: "var(--ss-border)",
+  borderRadius: "8px",
   color: "var(--ss-text)",
   fontSize: "12px",
 };
 
 const axisTick = { fontSize: 11, fill: "var(--ss-text-muted)" };
 
-export function Waterfall({ naive, real, factors }: { naive: number; real: number; factors: WaterfallFactor[] }) {
-  let running = naive;
-  const data = [{ name: "Calculator promise", base: 0, value: naive, kind: "total" }];
-  for (const f of factors) {
-    running -= f.amount_inr;
-    data.push({ name: f.label, base: Math.min(running, running + f.amount_inr), value: Math.abs(f.amount_inr), kind: "loss" });
-  }
-  data.push({ name: "Real savings", base: 0, value: real, kind: "real" });
+export const Waterfall = memo(function Waterfall({ naive, real, factors }: { naive: number; real: number; factors: WaterfallFactor[] }) {
+  const data = useMemo(() => {
+    let running = naive;
+    const rows = [{ name: "Calculator promise", base: 0, value: naive, kind: "total" }];
+    for (const f of factors) {
+      running -= f.amount_inr;
+      rows.push({ name: f.label, base: Math.min(running, running + f.amount_inr), value: Math.abs(f.amount_inr), kind: "loss" });
+    }
+    rows.push({ name: "Real savings", base: 0, value: real, kind: "real" });
+    return rows;
+  }, [naive, real, factors]);
+
   return (
     <div>
       <div className="ss-table-wrap">
         <div className="h-80 min-w-[540px]" aria-hidden>
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 12, right: 12, bottom: 36, left: 18 }}>
+            <BarChart data={data} margin={{ top: 12, right: 12, bottom: 38, left: 16 }}>
               <CartesianGrid stroke="var(--ss-chart-grid)" strokeDasharray="3 3" vertical={false} />
               <XAxis dataKey="name" interval={0} tick={axisTick} angle={-15} textAnchor="end" stroke="var(--ss-border)" />
-              <YAxis tickFormatter={(v: number) => inr(v)} width={82} tick={axisTick} stroke="var(--ss-border)" />
+              <YAxis tickFormatter={(v: number) => inr(v)} width={84} tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => inr(Number(v))} />
               <Bar dataKey="base" stackId="w" fill="transparent" />
-              <Bar dataKey="value" stackId="w" radius={[6, 6, 0, 0]}>
+              <Bar dataKey="value" stackId="w" radius={[3, 3, 0, 0]}>
                 {data.map((d) => (
                   <Cell
                     key={d.name}
-                    fill={d.kind === "total" ? "var(--ss-grid)" : d.kind === "real" ? "var(--ss-battery)" : "var(--ss-solar)"}
+                    fill={d.kind === "total" ? "#7a6650" : d.kind === "real" ? "#00cec8" : "#ff9c5f"}
                   />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
+      </div>
+      <div className="mt-2 flex flex-wrap gap-4 text-xs" style={{ color: "var(--ss-text-muted)" }} aria-hidden>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#7a6650" }} />Calculator promise</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#ff9c5f" }} />Reduction factor</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#00cec8" }} />Real savings</span>
       </div>
       <DataTable
         caption="Savings waterfall"
@@ -68,10 +78,13 @@ export function Waterfall({ naive, real, factors }: { naive: number; real: numbe
       />
     </div>
   );
-}
+});
 
-export function MonthlyYieldChart({ monthly }: { monthly: MonthlyYield[] }) {
-  const data = monthly.map((m) => ({ month: MONTHS[m.month - 1], clean: m.clean_kwh, soiled: m.soiled_kwh }));
+export const MonthlyYieldChart = memo(function MonthlyYieldChart({ monthly }: { monthly: MonthlyYield[] }) {
+  const data = useMemo(
+    () => monthly.map((m) => ({ month: MONTHS[m.month - 1], clean: m.clean_kwh, soiled: m.soiled_kwh })),
+    [monthly],
+  );
   return (
     <div>
       <div className="ss-table-wrap">
@@ -83,8 +96,8 @@ export function MonthlyYieldChart({ monthly }: { monthly: MonthlyYield[] }) {
               <YAxis tickFormatter={(v: number) => num(v, 0)} tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => kwh(Number(v))} />
               <Legend wrapperStyle={{ fontSize: "12px", color: "var(--ss-text-secondary)" }} />
-              <Bar dataKey="clean" name="Clean panels" fill="var(--ss-load)" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="soiled" name="With dust" fill="var(--ss-solar)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="clean" name="Clean panels" fill="#00cec8" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="soiled" name="With dust" fill="#ff9c5f" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -96,10 +109,13 @@ export function MonthlyYieldChart({ monthly }: { monthly: MonthlyYield[] }) {
       />
     </div>
   );
-}
+});
 
-export function ForecastCurve({ soiled, clean }: { soiled: number[]; clean: number[] }) {
-  const data = H.map((h) => ({ hour: hour(h), clean: clean[h] ?? 0, soiled: soiled[h] ?? 0 }));
+export const ForecastCurve = memo(function ForecastCurve({ soiled, clean }: { soiled: number[]; clean: number[] }) {
+  const data = useMemo(
+    () => H.map((h) => ({ hour: hour(h), clean: clean[h] ?? 0, soiled: soiled[h] ?? 0 })),
+    [soiled, clean],
+  );
   return (
     <div>
       <div className="ss-table-wrap">
@@ -111,8 +127,8 @@ export function ForecastCurve({ soiled, clean }: { soiled: number[]; clean: numb
               <YAxis tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => kwh(Number(v))} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Line dataKey="clean" name="If clean" stroke="var(--ss-grid)" strokeDasharray="4 3" dot={false} strokeWidth={2} />
-              <Line dataKey="soiled" name="Forecast with dust" stroke="var(--ss-solar)" strokeWidth={2.5} dot={false} />
+              <Line dataKey="clean" name="If clean" stroke="#00cec8" strokeDasharray="4 3" dot={false} strokeWidth={2} />
+              <Line dataKey="soiled" name="Forecast with dust" stroke="#eb4203" strokeWidth={2.5} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
@@ -124,18 +140,21 @@ export function ForecastCurve({ soiled, clean }: { soiled: number[]; clean: numb
       />
     </div>
   );
-}
+});
 
-export function PlanStack({ hourly, contractDemand }: { hourly: PlanHourly; contractDemand: number }) {
-  const data = H.map((h) => ({
-    hour: hour(h),
-    base: hourly.base_kwh[h] ?? 0,
-    jobs: hourly.jobs_kwh[h] ?? 0,
-    charge: hourly.charge_kwh[h] ?? 0,
-    pv: hourly.pv_kwh[h] ?? 0,
-    grid: hourly.import_kwh[h] ?? 0,
-    kva: hourly.apparent_kva[h] ?? 0,
-  }));
+export const PlanStack = memo(function PlanStack({ hourly, contractDemand }: { hourly: PlanHourly; contractDemand: number }) {
+  const data = useMemo(
+    () => H.map((h) => ({
+      hour: hour(h),
+      base: hourly.base_kwh[h] ?? 0,
+      jobs: hourly.jobs_kwh[h] ?? 0,
+      charge: hourly.charge_kwh[h] ?? 0,
+      pv: hourly.pv_kwh[h] ?? 0,
+      grid: hourly.import_kwh[h] ?? 0,
+      kva: hourly.apparent_kva[h] ?? 0,
+    })),
+    [hourly],
+  );
   return (
     <div>
       <div className="ss-table-wrap">
@@ -147,17 +166,17 @@ export function PlanStack({ hourly, contractDemand }: { hourly: PlanHourly; cont
               <YAxis tick={axisTick} stroke="var(--ss-border)" />
               <Tooltip contentStyle={tooltipStyle} formatter={(v) => num(Number(v), 2)} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
-              <Area dataKey="base" name="Base load (kWh)" stackId="load" fill="var(--ss-grid)" fillOpacity={0.35} stroke="var(--ss-grid)" />
-              <Area dataKey="jobs" name="Shiftable jobs (kWh)" stackId="load" fill="var(--ss-load)" fillOpacity={0.45} stroke="var(--ss-load)" />
-              <Area dataKey="charge" name="Battery charging (kWh)" stackId="load" fill="var(--ss-battery)" fillOpacity={0.4} stroke="var(--ss-battery)" />
-              <Line dataKey="pv" name="Solar (kWh)" stroke="var(--ss-solar)" strokeWidth={2.5} dot={false} />
-              <Line dataKey="grid" name="Grid import (kWh)" stroke="var(--ss-text)" strokeWidth={1.8} dot={false} />
-              <Line dataKey="kva" name="Apparent power (kVA)" stroke="var(--ss-danger)" strokeDasharray="3 3" dot={false} />
+              <Area dataKey="base" name="Base load (kWh)" stackId="load" fill="#fcefc3" fillOpacity={0.95} stroke="#d4bc79" />
+              <Area dataKey="jobs" name="Shiftable jobs (kWh)" stackId="load" fill="#ff9c5f" fillOpacity={0.55} stroke="#ff9c5f" />
+              <Area dataKey="charge" name="Battery charging (kWh)" stackId="load" fill="#00cec8" fillOpacity={0.5} stroke="#00cec8" />
+              <Line dataKey="pv" name="Solar (kWh)" stroke="#e07b1a" strokeWidth={2.5} dot={false} />
+              <Line dataKey="grid" name="Grid import (kWh)" stroke="#1f1914" strokeWidth={1.8} dot={false} />
+              <Line dataKey="kva" name="Apparent power (kVA)" stroke="#eb4203" strokeWidth={2} strokeDasharray="4 3" dot={false} />
               <ReferenceLine
                 y={contractDemand}
-                stroke="var(--ss-danger)"
+                stroke="#eb4203"
                 strokeWidth={2}
-                label={{ value: `Contract demand ${num(contractDemand)} kVA`, position: "insideTopRight", fill: "var(--ss-danger)", fontSize: 12 }}
+                label={{ value: `Contract demand ${num(contractDemand)} kVA`, position: "insideTopRight", fill: "#eb4203", fontSize: 12 }}
               />
             </ComposedChart>
           </ResponsiveContainer>
@@ -170,9 +189,9 @@ export function PlanStack({ hourly, contractDemand }: { hourly: PlanHourly; cont
       />
     </div>
   );
-}
+});
 
-export function JobTimeline({ jobs, starts }: { jobs: Job[]; starts: Record<string, number> }) {
+export const JobTimeline = memo(function JobTimeline({ jobs, starts }: { jobs: Job[]; starts: Record<string, number> }) {
   return (
     <div className="space-y-2.5" aria-label="Job timeline">
       <div className="hidden grid-cols-24 pl-40 text-xs sm:grid" style={{ gridTemplateColumns: "repeat(24, minmax(0, 1fr))", color: "var(--ss-text-muted)" }}>
@@ -185,27 +204,27 @@ export function JobTimeline({ jobs, starts }: { jobs: Job[]; starts: Record<stri
             <span className="truncate font-medium sm:w-36 sm:shrink-0" style={{ color: "var(--ss-text-secondary)" }}>
               {j.name}
             </span>
-            <div className="relative h-6 flex-1 overflow-hidden rounded-lg border" style={{ background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)" }}>
-              {/* Solar window shade */}
-              <div className="absolute inset-y-0" style={{ left: `${(9 / 24) * 100}%`, width: `${(8 / 24) * 100}%`, background: "var(--ss-battery-soft)" }} />
+            <div className="relative h-6 flex-1 overflow-hidden rounded-md border" style={{ background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)" }}>
+              {/* Solar hours (09:00–17:00) */}
+              <div className="absolute inset-y-0" style={{ left: `${(9 / 24) * 100}%`, width: `${(8 / 24) * 100}%`, background: "#e3faf9" }} />
               {/* Allowed window */}
               <div
-                className="absolute inset-y-1 rounded"
+                className="absolute inset-y-1 rounded-sm"
                 title="Allowed window"
                 style={{
                   left: `${(j.window_start / 24) * 100}%`,
                   width: `${((j.window_end - j.window_start) / 24) * 100}%`,
-                  background: "var(--ss-grid-soft)",
+                  background: "rgba(122, 102, 80, 0.16)",
                 }}
               />
               {/* Planned run */}
               <div
-                className="absolute inset-y-1 rounded-md shadow-sm"
+                className="absolute inset-y-1 rounded-sm"
                 data-testid={`job-${j.job_id}`}
                 style={{
                   left: `${(s / 24) * 100}%`,
                   width: `${(j.duration_h / 24) * 100}%`,
-                  background: "var(--ss-solar)",
+                  background: "#eb4203",
                 }}
               />
             </div>
@@ -215,6 +234,11 @@ export function JobTimeline({ jobs, starts }: { jobs: Job[]; starts: Record<stri
           </div>
         );
       })}
+      <div className="flex flex-wrap gap-4 pt-1 text-xs" style={{ color: "var(--ss-text-muted)" }} aria-hidden>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "#eb4203" }} />Scheduled run</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: "rgba(122, 102, 80, 0.25)" }} />Allowed window</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm border" style={{ background: "#e3faf9", borderColor: "#7ce8e4" }} />Solar hours (09:00–17:00)</span>
+      </div>
     </div>
   );
-}
+});

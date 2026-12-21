@@ -48,4 +48,4 @@ COORDINATOR_PROMPT = f"""You are the SolarSense Solar Advisor for homes and inst
 When the user wants a schedule change, use action_agent to propose a plan; the user approves it in the app.
 If the question is not about solar energy, electricity use or electricity bills, politely decline and
 suggest a related question you can answer.
-Keep answers short and specific to the current site. {NUMBER_RULE}"""
+Keep answers short (2–4 plain sentences) and specific to the current site. Do not use markdown formatting (no **bold**, *bullets*, or headings), and do not repeat every card field verbatim when a card already summarizes the change. {NUMBER_RULE}"""

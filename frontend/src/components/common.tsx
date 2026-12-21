@@ -1,11 +1,21 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import type { Citation } from "../api/types";
 import type { Loadable } from "../api/useApi";
 import { ErrorBanner } from "./ErrorBanner";
 
-export function PageHeader({ title, subtitle }: { title: string; subtitle?: string }) {
+export function PageHeader({ title, subtitle, backToHome = true }: { title: string; subtitle?: string; backToHome?: boolean }) {
   return (
     <div className="mb-5">
+      {backToHome && (
+        <Link
+          to="/"
+          className="mb-2 inline-flex items-center gap-1 text-xs font-medium transition hover:underline"
+          style={{ color: "var(--ss-text-muted)" }}
+        >
+          <span aria-hidden="true">←</span> Home overview
+        </Link>
+      )}
       <h1 className="ss-page-title">{title}</h1>
       {subtitle && <p className="ss-page-subtitle">{subtitle}</p>}
     </div>
@@ -79,9 +89,9 @@ export function AssumptionLabel({ title = "Assumption: value not yet verified ag
 
 export function VerifiedBadge({ verified }: { verified: boolean }) {
   return verified ? (
-    <span className="ss-badge ss-badge-success"><span aria-hidden="true">✓</span><span>Verified</span></span>
+    <span className="ss-badge ss-badge-success">Verified</span>
   ) : (
-    <span className="ss-badge ss-badge-warning"><span aria-hidden="true">⚠</span><span>Unverified</span></span>
+    <span className="ss-badge ss-badge-warning">Unverified</span>
   );
 }
 

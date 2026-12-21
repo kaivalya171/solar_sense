@@ -83,16 +83,25 @@ function WhatIfCard({ card }: { card: WhatIfCardData }) {
   const sign = (v: number) => (v > 0 ? "+" : "");
   return (
     <div
-      className="rounded-xl border p-3 text-sm"
+      className="rounded-lg border p-3 text-sm"
       style={{ background: "var(--ss-load-soft)", borderColor: "var(--ss-load-border)" }}
       data-testid="what-if-card"
     >
-      <div className="font-semibold" style={{ color: "var(--ss-text)" }}>What if: {card.description}</div>
-      <ul className="mt-1 space-y-0.5 text-xs" style={{ color: "var(--ss-text-secondary)" }}>
-        <li>Annual cost: {sign(card.delta_annual_cost_inr)}{inr(card.delta_annual_cost_inr)}</li>
-        <li>Annual grid import: {sign(card.delta_annual_import_kwh)}{kwh(card.delta_annual_import_kwh)}</li>
-        <li>Peak demand: {sign(card.delta_peak_kva)}{num(card.delta_peak_kva, 2)} kVA</li>
-      </ul>
+      <div className="font-semibold" style={{ color: "var(--ss-text)" }}>{card.description}</div>
+      <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
+        <div>
+          <div style={{ color: "var(--ss-text-muted)" }}>Annual cost</div>
+          <div className="ss-tabular font-semibold" style={{ color: "var(--ss-text)" }}>{sign(card.delta_annual_cost_inr)}{inr(card.delta_annual_cost_inr)}</div>
+        </div>
+        <div>
+          <div style={{ color: "var(--ss-text-muted)" }}>Grid import</div>
+          <div className="ss-tabular font-semibold" style={{ color: "var(--ss-text)" }}>{sign(card.delta_annual_import_kwh)}{kwh(card.delta_annual_import_kwh)}</div>
+        </div>
+        <div>
+          <div style={{ color: "var(--ss-text-muted)" }}>Peak demand</div>
+          <div className="ss-tabular font-semibold" style={{ color: "var(--ss-text)" }}>{sign(card.delta_peak_kva)}{num(card.delta_peak_kva, 2)} kVA</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -114,15 +123,44 @@ function Card({ card }: { card: ChatCard }) {
   }
 }
 
-/** Minimal formatting: paragraphs, and _italic_ notes. */
+/** Render plain paragraphs, bold spans, clean bullets, and subtle _notes_. */
+function Inline({ text }: { text: string }) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return (
+    <>
+      {parts.map((part, i) =>
+        part.startsWith("**") && part.endsWith("**") && part.length > 4
+          ? <strong key={i} className="font-semibold">{part.slice(2, -2)}</strong>
+          : <span key={i}>{part}</span>,
+      )}
+    </>
+  );
+}
+
 function Text({ text }: { text: string }) {
   return (
     <>
       {text.split(/\n\n+/).map((para, i) => {
         const note = /^_(.*)_$/s.exec(para.trim());
-        return note
-          ? <p key={i} className="mt-2 text-xs italic" style={{ color: "var(--ss-text-muted)" }}>{note[1]}</p>
-          : <p key={i} className="whitespace-pre-line">{para}</p>;
+        if (note) {
+          return <p key={i} className="mt-2 text-[11px]" style={{ color: "var(--ss-text-muted)" }}>{note[1]}</p>;
+        }
+        const lines = para.split("\n");
+        const isList = lines.length > 1 && lines.every((l) => /^\s*[-*]\s+/.test(l) || !l.trim());
+        if (isList) {
+          return (
+            <ul key={i} className="mt-1.5 space-y-1 text-xs leading-relaxed">
+              {lines.filter((l) => l.trim()).map((l, j) => (
+                <li key={j}><Inline text={l.replace(/^\s*[-*]\s+/, "")} /></li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <p key={i} className="whitespace-pre-line text-sm leading-relaxed">
+            <Inline text={para.replace(/^\s*[-*]\s+/gm, "")} />
+          </p>
+        );
       })}
     </>
   );
@@ -135,7 +173,9 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView?.({ block: "end" }), [messages]);
+  useEffect(() => {
+    end.current?.scrollIntoView?.({ block: "end" });
+  }, [messages]);
 
   const update = (id: string, f: (m: Message) => Message) => setMessages((ms) => ms.map((m) => (m.id === id ? f(m) : m)));
 
@@ -188,8 +228,8 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
                   key={q}
                   type="button"
                   onClick={() => send(q)}
-                  className="rounded-full border px-3 py-1.5 text-left text-xs transition hover:opacity-90"
-                  style={{ borderColor: "var(--ss-solar-border)", background: "var(--ss-solar-soft)", color: "var(--ss-text)" }}
+                  className="rounded-full border px-3 py-1.5 text-left text-xs transition hover:opacity-85"
+                  style={{ borderColor: "var(--ss-border)", background: "var(--ss-surface-muted)", color: "var(--ss-text-secondary)" }}
                 >
                   {q}
                 </button>
@@ -201,10 +241,10 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
           <div
             key={m.id}
             className={m.role === "user"
-              ? "ml-6 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-sm font-medium sm:ml-10"
-              : "mr-4 space-y-2 rounded-2xl rounded-tl-sm border px-3.5 py-2.5 text-sm sm:mr-6"}
+              ? "ml-6 rounded-lg px-3.5 py-2.5 text-sm sm:ml-10"
+              : "mr-4 space-y-2 rounded-lg border px-3.5 py-2.5 text-sm sm:mr-6"}
             style={m.role === "user"
-              ? { background: "var(--ss-solar)", color: "var(--ss-solar-ink)" }
+              ? { background: "var(--ss-accent)", color: "var(--ss-accent-ink)" }
               : { background: "var(--ss-surface-muted)", borderColor: "var(--ss-border)", color: "var(--ss-text)" }}
             data-testid={m.role === "assistant" ? "assistant-message" : "user-message"}
           >
@@ -214,9 +254,10 @@ export function Chat({ page, compact = false, disabled = false }: { page: string
             {m.error && <p className="text-xs" style={{ color: "var(--ss-danger)" }} role="alert">{m.error}</p>}
             {m.cards.map((c, i) => <Card key={i} card={c} />)}
             {m.role === "assistant" && m.messageId && (
-              <div className="flex gap-2 text-xs" style={{ color: "var(--ss-text-muted)" }}>
-                <button type="button" aria-label="Helpful" aria-pressed={m.rating === "up"} onClick={() => rate(m, "up")} style={m.rating === "up" ? { color: "var(--ss-battery)" } : undefined}>👍</button>
-                <button type="button" aria-label="Not helpful" aria-pressed={m.rating === "down"} onClick={() => rate(m, "down")} style={m.rating === "down" ? { color: "var(--ss-danger)" } : undefined}>👎</button>
+              <div className="flex gap-2 pt-0.5 text-xs opacity-60 transition hover:opacity-100" style={{ color: "var(--ss-text-muted)" }}>
+                <button type="button" aria-label="Helpful" aria-pressed={m.rating === "up"} onClick={() => rate(m, "up")} style={m.rating === "up" ? { color: "var(--ss-battery)" } : undefined}>Helpful</button>
+                <span aria-hidden="true">·</span>
+                <button type="button" aria-label="Not helpful" aria-pressed={m.rating === "down"} onClick={() => rate(m, "down")} style={m.rating === "down" ? { color: "var(--ss-danger)" } : undefined}>Not helpful</button>
               </div>
             )}
           </div>
