@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, useLocation } from "react-router-dom";
 import { ChatDrawer } from "./components/advisor/ChatDrawer";
 import { LoadingCard } from "./components/common";
@@ -15,13 +15,43 @@ const Reality = lazy(() => import("./pages/Reality").then((m) => ({ default: m.R
 const Tariff = lazy(() => import("./pages/Tariff").then((m) => ({ default: m.Tariff })));
 const Tomorrow = lazy(() => import("./pages/Tomorrow").then((m) => ({ default: m.Tomorrow })));
 
+function useSpatialPointer() {
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover)").matches) return;
+    const root = document.documentElement;
+    let frame = 0;
+    const onMove = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        root.style.setProperty("--ss-px", String((e.clientX / window.innerWidth) * 2 - 1));
+        root.style.setProperty("--ss-py", String((e.clientY / window.innerHeight) * 2 - 1));
+      });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", onMove);
+      root.style.removeProperty("--ss-px");
+      root.style.removeProperty("--ss-py");
+    };
+  }, []);
+}
+
 function Shell() {
+  useSpatialPointer();
   const location = useLocation();
   const [status] = useServiceStatus();
   const aiDown = status.state === "ready" ? !status.data.llm_available : status.state === "failed";
   const page = location.pathname.replace(/^\//, "") || "plan";
   return (
     <div className="ss-shell">
+      <div className="ss-scene" aria-hidden="true">
+        <span className="ss-orb ss-orb-a" />
+        <span className="ss-orb ss-orb-b" />
+        <span className="ss-orb ss-orb-c" />
+      </div>
       <Header status={status} />
       <div className="ss-content-col">
         <main className="ss-main">

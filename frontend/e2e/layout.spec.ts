@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ viewport: { width: 1280, height: 720 } });
 
 for (const path of ["/", "/tariff"]) {
-  test(`desktop sidebar stays fixed while ${path} scrolls`, async ({ page }) => {
+  test(`desktop floating sidebar stays pinned while ${path} scrolls`, async ({ page }) => {
     await page.goto(path);
     const sidebar = page.locator(".ss-sidebar");
     await expect(sidebar).toBeVisible();
@@ -13,7 +13,8 @@ for (const path of ["/", "/tariff"]) {
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.waitForTimeout(200);
     const box = await sidebar.boundingBox();
-    expect(Math.abs(box?.y ?? 99)).toBeLessThan(1);
-    expect(Math.abs((box?.height ?? 0) - 720)).toBeLessThan(1);
+    // Floating ornament: inset from the viewport edge, but pinned while content scrolls
+    expect(Math.abs((box?.y ?? 99) - 16)).toBeLessThan(1);
+    expect(Math.abs((box?.height ?? 0) - (720 - 32))).toBeLessThan(1);
   });
 }

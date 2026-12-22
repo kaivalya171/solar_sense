@@ -1153,3 +1153,386 @@ body {
   color: var(--ss-text-muted);
   flex-shrink: 0;
 }
+
+/* ==========================================================================
+   SPATIAL UI LAYER
+   Floating glass windows over an ambient depth scene (visionOS-style).
+   Pointer position drives --ss-px / --ss-py (-1..1) for parallax and tilt.
+   ========================================================================== */
+
+:root {
+  --ss-px: 0;
+  --ss-py: 0;
+  --ss-glass-blur: blur(28px) saturate(1.7);
+  --ss-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(255, 255, 255, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --ss-depth-1: 0 2px 6px rgba(40, 30, 60, 0.06), 0 10px 24px -6px rgba(40, 30, 60, 0.14);
+  --ss-depth-2: 0 4px 10px rgba(40, 30, 60, 0.08), 0 28px 56px -12px rgba(40, 30, 60, 0.26);
+  --ss-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ss-bg: #e8e4f0;
+  --ss-surface: rgba(255, 255, 255, 0.52);
+  --ss-surface-muted: rgba(255, 255, 255, 0.4);
+  --ss-sidebar: rgba(255, 255, 255, 0.5);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.55);
+  --ss-sidebar-active: rgba(37, 122, 244, 0.9);
+  --ss-border: rgba(255, 255, 255, 0.55);
+  --ss-border-strong: rgba(60, 50, 90, 0.18);
+  --ss-callout-bg: rgba(255, 255, 255, 0.7);
+  --ss-callout-dot-border: #ffffff;
+  --ss-canvas-bg: radial-gradient(ellipse 70% 60% at 54% 52%, rgba(255, 255, 255, 0.8) 0%, rgba(255, 236, 214, 0.5) 60%, rgba(200, 215, 245, 0.45) 100%);
+  --ss-shadow: var(--ss-depth-2);
+  --ss-shadow-xs: var(--ss-depth-1);
+  --ss-accent-ink: #ffffff;
+  --ss-scene-a: #ffc98a;
+  --ss-scene-b: #8fb8ff;
+  --ss-scene-c: #d4a8ff;
+  --ss-scene-base: linear-gradient(160deg, #f3ece3 0%, #e4e8f6 55%, #e9def2 100%);
+}
+
+:root.ss-dark {
+  --ss-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.22), inset 0 -1px 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --ss-depth-1: 0 2px 6px rgba(0, 0, 0, 0.3), 0 12px 28px -6px rgba(0, 0, 0, 0.5);
+  --ss-depth-2: 0 4px 12px rgba(0, 0, 0, 0.35), 0 32px 64px -12px rgba(0, 0, 0, 0.7);
+
+  --ss-bg: #0b0c14;
+  --ss-surface: rgba(48, 50, 66, 0.46);
+  --ss-surface-muted: rgba(255, 255, 255, 0.07);
+  --ss-sidebar: rgba(40, 42, 58, 0.5);
+  --ss-sidebar-hover: rgba(255, 255, 255, 0.09);
+  --ss-sidebar-active: rgba(91, 165, 247, 0.9);
+  --ss-border: rgba(255, 255, 255, 0.1);
+  --ss-border-strong: rgba(255, 255, 255, 0.2);
+  --ss-callout-bg: rgba(40, 42, 58, 0.7);
+  --ss-callout-dot-border: #20222e;
+  --ss-canvas-bg: radial-gradient(ellipse 68% 58% at 54% 52%, rgba(120, 130, 180, 0.28) 0%, rgba(40, 44, 70, 0.4) 60%, rgba(14, 16, 28, 0.5) 100%);
+  --ss-accent-ink: #0b0c14;
+  --ss-scene-a: #b4631a;
+  --ss-scene-b: #2f55b8;
+  --ss-scene-c: #6a2fb0;
+  --ss-scene-base: linear-gradient(160deg, #0b0c14 0%, #12142a 55%, #170f26 100%);
+}
+
+html,
+body {
+  background: var(--ss-bg);
+}
+
+/* ---- Ambient scene (depth layers behind the windows) ---- */
+
+.ss-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: var(--ss-scene-base);
+  pointer-events: none;
+}
+
+.ss-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.75;
+  will-change: transform;
+  transition: transform 700ms var(--ss-ease);
+}
+
+.ss-orb-a {
+  width: 46vmax; height: 46vmax; left: -10vmax; top: -14vmax;
+  background: radial-gradient(circle, var(--ss-scene-a), transparent 68%);
+  transform: translate3d(calc(var(--ss-px) * 40px), calc(var(--ss-py) * 30px), 0);
+}
+
+.ss-orb-b {
+  width: 52vmax; height: 52vmax; right: -16vmax; top: 18vh;
+  background: radial-gradient(circle, var(--ss-scene-b), transparent 68%);
+  transform: translate3d(calc(var(--ss-px) * -70px), calc(var(--ss-py) * -50px), 0);
+}
+
+.ss-orb-c {
+  width: 38vmax; height: 38vmax; left: 22vw; bottom: -20vmax;
+  background: radial-gradient(circle, var(--ss-scene-c), transparent 68%);
+  transform: translate3d(calc(var(--ss-px) * 100px), calc(var(--ss-py) * 60px), 0);
+}
+
+/* ---- Window primitive: every surface is a floating glass pane ---- */
+
+.ss-card,
+.ss-stat,
+.ss-home-hero,
+.ss-home-menu,
+.ss-drawer-panel,
+.ss-sidebar {
+  background: var(--ss-surface);
+  -webkit-backdrop-filter: var(--ss-glass-blur);
+  backdrop-filter: var(--ss-glass-blur);
+  border: 1px solid var(--ss-border);
+  box-shadow: var(--ss-glass-edge), var(--ss-depth-1);
+}
+
+.ss-sidebar {
+  background: var(--ss-sidebar);
+}
+
+.ss-card,
+.ss-stat,
+.ss-home-hero,
+.ss-home-menu {
+  border-radius: 28px;
+  transition: transform 320ms var(--ss-ease), box-shadow 320ms var(--ss-ease);
+}
+
+.ss-stat { border-radius: 24px; }
+
+.ss-card:hover,
+.ss-stat:hover {
+  transform: translateY(-3px) scale(1.004);
+  box-shadow: var(--ss-glass-edge), var(--ss-depth-2);
+}
+
+/* Windows glide in from depth on route change */
+@keyframes ssRise {
+  from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+.ss-main > * {
+  animation: ssRise 520ms var(--ss-ease) both;
+}
+
+.ss-main {
+  perspective: 1600px;
+  max-width: 1180px;
+}
+
+.ss-main .ss-card:nth-child(2) { animation-delay: 60ms; }
+.ss-main .ss-card:nth-child(3) { animation-delay: 120ms; }
+
+.ss-stat-solar { border-color: var(--ss-solar-border); }
+.ss-stat-battery { border-color: var(--ss-battery-border); }
+.ss-stat-load { border-color: var(--ss-load-border); }
+.ss-stat-danger { border-color: var(--ss-danger-border); }
+
+/* ---- Floating ornament navigation (detached from the screen edge) ---- */
+
+.ss-sidebar {
+  top: 0.65rem;
+  margin: 0.65rem 0.65rem 0;
+  border-radius: 28px;
+  color: var(--ss-sidebar-text);
+}
+
+.ss-nav-link {
+  border-radius: 9999px;
+  transition: background-color 200ms var(--ss-ease), color 200ms var(--ss-ease), transform 200ms var(--ss-ease), box-shadow 200ms var(--ss-ease);
+}
+
+.ss-nav-link:hover {
+  background: var(--ss-sidebar-hover);
+  transform: translateZ(0) scale(1.03);
+}
+
+.ss-nav-link-active,
+.ss-nav-link-active:hover {
+  color: var(--ss-accent-ink);
+  background: var(--ss-sidebar-active);
+  box-shadow: 0 6px 18px -4px var(--ss-accent-border), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+@media (min-width: 1024px) {
+  .ss-shell { padding: 0; }
+
+  .ss-sidebar {
+    top: 1rem;
+    margin: 1rem 0 1rem 1rem;
+    height: calc(100dvh - 2rem);
+    border: 1px solid var(--ss-border);
+    border-radius: 32px;
+    width: 14.5rem;
+  }
+
+  .ss-brand-row,
+  .ss-sidebar-footer { border-color: var(--ss-border); }
+}
+
+/* ---- Controls: pill shaped, lit from above ---- */
+
+.ss-btn-primary,
+.ss-btn-success,
+.ss-btn-danger,
+.ss-btn-ghost,
+.ss-mode-toggle {
+  border-radius: 9999px;
+  transition: transform 200ms var(--ss-ease), box-shadow 200ms var(--ss-ease), background-color 150ms ease, filter 150ms ease, color 150ms ease;
+}
+
+.ss-btn-primary {
+  background: var(--ss-sidebar-active);
+  color: var(--ss-accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 6px 16px -6px var(--ss-accent-border);
+}
+
+.ss-btn-primary:hover:not(:disabled) {
+  background: var(--ss-sidebar-active);
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 12px 24px -8px var(--ss-accent-border);
+}
+
+.ss-btn-success { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 16px -6px var(--ss-battery-border); }
+
+.ss-btn-ghost,
+.ss-mode-toggle {
+  background: var(--ss-surface);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.ss-btn-ghost:hover:not(:disabled),
+.ss-mode-toggle:hover {
+  transform: translateY(-2px);
+  background: var(--ss-sidebar-hover);
+}
+
+.ss-btn-primary:active:not(:disabled),
+.ss-btn-ghost:active:not(:disabled),
+.ss-btn-success:active:not(:disabled) { transform: translateY(0) scale(0.97); }
+
+.ss-input {
+  border-radius: 14px;
+  background: var(--ss-surface-muted);
+  border: 1px solid var(--ss-border-strong);
+  box-shadow: inset 0 2px 6px rgba(40, 30, 60, 0.08);
+}
+
+.ss-badge { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+.ss-empty,
+.ss-flow-tile { border-radius: 20px; }
+
+.ss-flow-tile { transition: transform 260ms var(--ss-ease); }
+.ss-flow-tile:hover { transform: translateY(-3px); }
+
+.ss-table th { border-bottom-color: var(--ss-border-strong); }
+.ss-table td { border-bottom-color: var(--ss-border); }
+
+/* ---- Home: the 3D house reacts to the pointer; rows float as tiles ---- */
+
+.ss-home-canvas {
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px var(--ss-border), inset 0 20px 60px -30px rgba(255, 255, 255, 0.6);
+  transform: rotateX(calc(var(--ss-py) * -3deg)) rotateY(calc(var(--ss-px) * 4deg));
+  transform-style: preserve-3d;
+  transition: transform 500ms var(--ss-ease);
+}
+
+.ss-home-img {
+  transform: translate3d(calc(var(--ss-px) * -8px), calc(var(--ss-py) * -5px), 0) scale(1.03);
+  transition: transform 500ms var(--ss-ease);
+  filter: drop-shadow(0 24px 24px rgba(40, 30, 60, 0.25));
+}
+
+.ss-callout-btn {
+  border-radius: 9999px;
+  padding: 0.3rem 0.8rem;
+  -webkit-backdrop-filter: blur(16px) saturate(1.6);
+  backdrop-filter: blur(16px) saturate(1.6);
+  box-shadow: var(--ss-glass-edge), var(--ss-depth-1);
+}
+
+.ss-callout-btn:hover { transform: translateY(-3px) scale(1.05); }
+
+.ss-callout-btn-active {
+  background: var(--ss-sidebar-active);
+  border-color: transparent;
+}
+
+.ss-callout-btn-active .ss-callout-val,
+.ss-callout-btn-active .ss-callout-key { color: var(--ss-accent-ink); }
+
+.ss-callout-label {
+  border-radius: 9999px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.ss-home-menu {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  overflow: visible;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0.9rem;
+}
+
+.ss-home-row {
+  background: var(--ss-surface);
+  -webkit-backdrop-filter: var(--ss-glass-blur);
+  backdrop-filter: var(--ss-glass-blur);
+  border: 1px solid var(--ss-border);
+  border-radius: 26px;
+  box-shadow: var(--ss-glass-edge), var(--ss-depth-1);
+  transition: transform 320ms var(--ss-ease), box-shadow 320ms var(--ss-ease), background-color 200ms ease;
+}
+
+.ss-home-row:last-child { border-bottom: 1px solid var(--ss-border); }
+
+.ss-home-row:hover {
+  background: var(--ss-surface);
+  transform: translateY(-6px) scale(1.015);
+  box-shadow: var(--ss-glass-edge), var(--ss-depth-2);
+}
+
+.ss-home-row-icon {
+  border-radius: 9999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 6px 14px -6px rgba(40, 30, 60, 0.35);
+}
+
+/* ---- Advisor: a free-floating orb and window ---- */
+
+.ss-drawer-btn {
+  background: var(--ss-sidebar-active);
+  color: var(--ss-accent-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), var(--ss-depth-2);
+  transition: transform 260ms var(--ss-ease), box-shadow 260ms var(--ss-ease);
+}
+
+.ss-drawer-btn:hover {
+  background: var(--ss-sidebar-active);
+  transform: translateY(-4px) scale(1.04);
+}
+
+.ss-drawer-panel {
+  border-radius: 32px;
+  box-shadow: var(--ss-glass-edge), var(--ss-depth-2);
+  animation: ssRise 360ms var(--ss-ease) both;
+  transform-origin: bottom right;
+}
+
+@media (max-width: 1023px) {
+  .ss-sidebar { margin: 0.5rem 0.5rem 0; border-radius: 24px; }
+}
+
+@media (max-width: 639px) {
+  .ss-card, .ss-home-hero { border-radius: 24px; }
+}
+
+/* Reduced motion or no pointer: flat scene, no tilt */
+@media (prefers-reduced-motion: reduce) {
+  .ss-main > *,
+  .ss-drawer-panel { animation: none; }
+  .ss-orb,
+  .ss-home-canvas,
+  .ss-home-img { transform: none !important; transition: none; }
+  .ss-card:hover, .ss-stat:hover, .ss-home-row:hover, .ss-flow-tile:hover { transform: none; }
+}
+
+/* Browsers without backdrop-filter get more opaque panes so text stays legible */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --ss-surface: rgba(255, 255, 255, 0.9); --ss-sidebar: rgba(255, 255, 255, 0.92); }
+  :root.ss-dark { --ss-surface: rgba(38, 40, 54, 0.94); --ss-sidebar: rgba(34, 36, 50, 0.96); }
+}
