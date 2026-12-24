@@ -33,17 +33,13 @@ to wake it, so open the app a minute before the demo. The free Postgres database
 4. Deploy, then copy the URL (e.g. `https://solarsense.vercel.app`).
 5. Back on Render, set `CORS_ORIGINS` to that URL and redeploy the API.
 
-## 4. Hourly replan check
+## 4. Replan check
 
-The Hourly_Check runs when something POSTs to `/events`. The repo includes a GitHub Actions workflow
-(`.github/workflows/hourly-check.yml`) that does this every hour. In GitHub → Settings → Secrets and
-variables → Actions, add:
-- `SOLARSENSE_API_URL` = `https://<your-api>.onrender.com`
-- `SOLARSENSE_EVENTS_SECRET` = the `EVENTS_SECRET` value Render generated (Render → solarsense-api →
-  Environment).
+The replan check runs when something POSTs to `/events` (for example, via `scripts/tick.py` with
+`SOLARSENSE_API_URL` and `SOLARSENSE_EVENTS_SECRET` set). The demo's **Inject cloud** button triggers
+the same check instantly.
 
-Run it once by hand (Actions → SolarSense hourly check → Run workflow) to confirm. GitHub may delay
-scheduled runs by several minutes; the demo's **Inject cloud** button triggers the same check instantly.
+The scheduled GitHub Actions hourly check workflow has been removed.
 
 ## 5. Verify
 

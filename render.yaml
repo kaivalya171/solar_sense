@@ -25,7 +25,7 @@ services:
       - key: CORS_ORIGINS
         sync: false            # your Vercel URL, e.g. https://solarsense.vercel.app
       - key: EVENTS_SECRET
-        generateValue: true    # copy it into the GitHub secret SOLARSENSE_EVENTS_SECRET
+        generateValue: true    # required when calling POST /events (e.g. via scripts/tick.py)
       - key: DEMO_DATE
         value: "2024-05-20"
       - key: LIVE_DATA
